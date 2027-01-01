@@ -1,88 +1,49 @@
-# MDHarbor · Skyloom Relay
+# MDHarbor
 
 <img align="right" src="Plugins/MDHarbor/Resources/Icon128.png" width="88" height="88" alt="MDHarbor">
 
-[日本語](README_ja.md) · [Plugin](Plugins/MDHarbor/README.md) · [Try the editor](Plugins/MDHarbor/Docs/en/Guide.md) · [Run the checks](Docs/Verification.md) · [Distribution](Docs/Distribution.md)
+[日本語](README_ja.md) · **[Releases](https://github.com/OKKU-Okuda/MDHarbor/releases)** · [Installation](Plugins/MDHarbor/README.md) · [Editor guide](Plugins/MDHarbor/Docs/en/Guide.md) · [Changelog](Plugins/MDHarbor/CHANGELOG.md)
 
-**MDHarbor** is a Markdown editor for Unreal Engine 5.9. Follow links from a document into Blueprint or C++, or open the line that mentions an asset from the Content Browser. Each sheet checks for updates when opened with Git or Perforce connected.
+**MDHarbor is a Markdown editor plugin for Unreal Engine 5.9.** Follow a link from a design note to a Blueprint function or C++ property. From the Content Browser, right-click an asset to return to the exact line that mentions it.
 
-**Unreal Engine C++ powers Markdown rendering, editing, import and export.** Slate renders text and tables directly, so you can edit them in place. Only [Mermaid diagram previews](Plugins/MDHarbor/Docs/en/ThirdParty.md) use an optional JavaScript library.
+Edit text and tables in place, resize images by dragging, or switch to Markdown source with **Ctrl+E**. Your files stay readable outside Unreal. With Git or Perforce connected, MDHarbor checks for updates when you open a sheet.
 
-[![Link a property and a function, add an image and a Mermaid diagram, save, then open the sheet from an asset and inspect the links and Git status.](Docs/Showcase/MDHarbor.en.gif)](Docs/Showcase/MDHarbor.en.mp4)
+**23-second GIF loop** · [Download the full demo](https://github.com/OKKU-Okuda/MDHarbor/raw/refs/heads/main/Docs/Showcase/MDHarbor.en.mp4) (70s, silent, 1080p MP4, 21 MB) · [Chapters](Docs/Showcase/README.md)
 
-**[Watch the 70-second demo](Docs/Showcase/MDHarbor.en.mp4)** · [日本語版](Docs/Showcase/MDHarbor.ja.mp4) · [Chapters and recording notes](Docs/Showcase/README.md)
+[![Link a property and a function, add an image and a Mermaid diagram, save, then open the sheet from an asset and inspect the links and Git status.](Docs/Showcase/MDHarbor.en.gif)](https://github.com/OKKU-Okuda/MDHarbor/raw/refs/heads/main/Docs/Showcase/MDHarbor.en.mp4)
 
-[Releases](https://github.com/OKKU-Okuda/MDHarbor/releases) · [Game design](MDHarborDocs/Skyloom/spec.json) · [Engineering knowledge base](MDHarborDocs/SkyloomEngineering/spec.json) · [Editing exercises](MDHarborDocs/Workshop/spec.json)
+## Install MDHarbor
 
-In the included **Skyloom Relay** game, sentries anticipate your path. Time your pulse during a wind-up to counter the attack and recharge your dash. Compare hits, counters, rank and personal best on the results screen, then try the other garden first.
+On [GitHub Releases](https://github.com/OKKU-Okuda/MDHarbor/releases), look under **Assets** for the v0.7.1 ZIP that fits your Windows x64 setup.
 
-## Choose a starting point
-
-| Goal | What to open |
+| Use case | ZIP |
 | --- | --- |
-| Play the sample and follow its design | [Open the project](#open-the-project) in English or Japanese. |
-| Read the design outside Unreal | Start with [the route](MDHarborDocs/Skyloom/Sheets/Play.en.md), [sentry behavior](MDHarborDocs/Skyloom/Sheets/Encounters.en.md), [the Blueprint graph](MDHarborDocs/SkyloomEngineering/Sheets/Graphs.en.md) or [HUD feedback](MDHarborDocs/Skyloom/Sheets/Hud.en.md). |
-| Install only the editor plugin | Choose the prebuilt Win64 or source ZIP in [the plugin guide](Plugins/MDHarbor/README.md). |
+| Prebuilt plugin for UE 5.9 (build ID `61469031`) | `MDHarbor-0.7.1-UE5.9-Win64.zip` |
+| Build from source for a different [build ID](Docs/Distribution.md) or a C++ project | `MDHarbor-0.7.1-source.zip` |
+| Try MDHarbor with example documents and assets | `MDHarborSample-0.7.1-UE5.9-source.zip` |
 
-## Open the project
+The source plugin and [sample project](#open-the-project) require C++ build tools. Extract the sample to a separate folder. It already includes the plugin.
 
-Use Windows x64, Unreal Engine **5.9** and the C++ build tools and Windows SDK supported by that installation. This is a source sample. The first build and shader compilation can take several minutes. Extract the whole folder to a short, writable local path before starting.
+For an existing project, close Unreal Editor and move any previous plugin copy aside. Extract the plugin ZIP into `Plugins/` so the descriptor is at `Plugins/MDHarbor/MDHarbor.uplugin`. Enable **MDHarbor**, build **Development Editor** if using source, then restart and open **Window → MDHarbor**.
 
-To build and open `MDHarborSample.uproject` in English, run this command in PowerShell from the folder containing the project file.
+Use **+** above the left tree to create a document and choose **Edit**. In an empty paragraph, type `/property` and select a property from the results. Press **Ctrl+S** to save, then follow the link.
+
+## Documentation
+
+Markdown rendering, editing, import and export run locally in Unreal Engine C++. Slate draws text and tables. Only [Mermaid diagram previews](Plugins/MDHarbor/Docs/en/ThirdParty.md) use an optional JavaScript library. Editing works offline without an AI account or MCP client.
+
+[Supported Markdown](Plugins/MDHarbor/Docs/en/Markdown.md) · [Extensions](Plugins/MDHarbor/Docs/en/Extending.md) · [AI skills](Plugins/MDHarbor/Docs/en/Skills.md) · [Verification and MCP](Docs/Verification.md) · [Troubleshooting (Japanese)](Docs/Troubleshooting-ja.md)
+
+The plugin and sample were generated with OpenAI Codex. [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+<a name="open-the-project"></a>
+
+## Try the sample project
+
+The optional **Skyloom Relay** sample includes MDHarbor. Extract the entire sample ZIP to a short, writable path. With UE 5.9, C++ build tools and the Windows SDK installed, run this command in PowerShell beside `MDHarborSample.uproject` to open the editor in English.
 
 ```powershell
 .\.agents\skills\mdharbordev-workflow\scripts\Start-Skyloom.ps1 -Mode Editor -Culture en
 ```
 
-For Japanese, double-click [Start-Skyloom.bat](.agents/skills/mdharbordev-workflow/scripts/Start-Skyloom.bat). The script finds UE and builds the same editor target.
-
-1. In **MDHarbor**, select **Skyloom Relay → 01 Game brief**. Reopen it with **Window → MDHarbor** or the editor console command `MDHarbor.Open Skyloom`.
-2. Return to the level window and press **Play**. The map is `/Game/Skyloom/Maps/L_SkyloomRelay`. Press **Esc** to leave Play In Editor.
-
-If UE is installed in a custom location, set `UE_5_9_ROOT` to the installation directory or pass `-EngineRoot` to [Start-Skyloom.ps1](.agents/skills/mdharbordev-workflow/scripts/Start-Skyloom.ps1). To open the game directly after a successful build, run this from the project root.
-
-```powershell
-.\.agents\skills\mdharbordev-workflow\scripts\Start-Skyloom.ps1 -Mode Game -SkipBuild -Culture en
-```
-
-## Cross the gardens
-
-Take the bridge to the central compass. Visit the two side gardens in either order and light the third beacon beyond the stepping stones. A pulse lights a nearby beacon **and** stuns sentries. Jump over a patrol or dash past it, then climb to the Sun Gate.
-
-| Move | Jump | Dash | Pulse | Retry |
-| --- | --- | --- | --- | --- |
-| WASD / arrows | Space | Shift | E / left click | R |
-| Left stick | Bottom face button | Right face button | Left face button | Top face button |
-
-![A third-person view of the course with the in-game HUD](Docs/Images/Play-en.png)
-
-## Read and edit the library
-
-The library contains 12 design topics, 12 engineering topics and two exercises in English and Japanese, for 52 sheets in total. MDHarbor opens the version that matches the editor language when available. Choose **JA / EN** below the document to switch languages. Each translation has its own Markdown, draft and undo history. Use the menu beside **+** in edit mode to add a new pair.
-
-Watch the [three-second counter clip](MDHarborDocs/Skyloom/Attachments/Counter.en.mp4). Follow the same moment through the [design](MDHarborDocs/Skyloom/Sheets/Encounters.en.md), [interception AI](MDHarborDocs/SkyloomEngineering/Sheets/Brain.en.md) and [triage exercise](MDHarborDocs/Workshop/Sheets/Trace.en.md).
-
-## Follow one pulse through the project
-
-1. Open **Skyloom Engineering → 07 Blueprint graphs** and click **BP_Beacon**. In its Event Graph, follow **On Signal Changed → Branch → Set Orbit Speed**. The ring turns at 168°/s while lit and 70°/s after reset.
-2. Find **BP_Courier** in the Content Browser under **Skyloom / Blueprints**. Right-click it and open a related specification through **MDHarbor**. Both the English and Japanese notes point to this asset.
-3. Open **DA_RelayTuning** in **Skyloom / Data**. Record the default `PulseRadius` of 400 cm, try 550 cm and compare where a beacon first responds. Restore 400 when done.
-4. Open **WBP_RelayHUD** in **Skyloom / UI** and inspect the life strip in the UMG Designer. Check the struct input in [HUD implementation](MDHarborDocs/SkyloomEngineering/Sheets/Screen.en.md) and compare the triggers in [Sound cues](MDHarborDocs/Skyloom/Sheets/Audio.en.md).
-
-![The engineering workspace with an Unreal reference card, inline targets and the language switcher](Docs/Images/Sheet-en.png)
-
-### Try editing
-
-Open [Workshop](MDHarborDocs/Workshop/Sheets/Workshop.en.md) in the Hub. Press **Ctrl+Shift+E**, change an image to fill the page, nest a list with **Tab** and try merging a range of cells. **Ctrl+S** saves the document and returns to reading. The files under `MDHarborDocs` are ordinary Markdown and JSON. Other Markdown readers show link labels. Unreal resolves the `ueasset:`, `mdharbor-spec:` and `mdharbor-sheet:` destinations.
-
-## Explore further
-
-- [Supported Markdown](Plugins/MDHarbor/Docs/en/Markdown.md) and [extension points](Plugins/MDHarbor/Docs/en/Extending.md)
-- [Sample gameplay](Source/MDHarborSample) and [original asset construction](Source/MDHarborSampleEditor/Private/Authoring)
-- [Verification and local Unreal MCP](Docs/Verification.md) · [Troubleshooting by symptom (Japanese)](Docs/Troubleshooting-ja.md)
-- [Optional Codex and Claude Code skills](Plugins/MDHarbor/Docs/en/Skills.md) installed through **Preferences → AI skills**
-- [Distribution notes](Docs/Distribution.md), [MIT license](LICENSE) and [notices](THIRD_PARTY_NOTICES.md)
-
-The sample works locally without an AI account, an MCP client or the optional Mermaid renderer.
-
-The MDHarbor plugin and the entire Skyloom Relay sample project were generated with OpenAI Codex. See [third-party notices](THIRD_PARTY_NOTICES.md) for dependencies and attribution.
+For a custom engine location, set `UE_5_9_ROOT` to the installation folder. In the Content Browser, right-click **Skyloom / Blueprints / BP_Courier** and choose **MDHarbor** to open a related sheet. You can also read the [design](MDHarborDocs/Skyloom/Sheets/Play.en.md), [Blueprint notes](MDHarborDocs/SkyloomEngineering/Sheets/Graphs.en.md) and [editing exercises](MDHarborDocs/Workshop/Sheets/Workshop.en.md) offline.
