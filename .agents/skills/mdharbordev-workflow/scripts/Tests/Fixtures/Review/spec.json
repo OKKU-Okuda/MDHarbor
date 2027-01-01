@@ -1,0 +1,41 @@
+{
+  "id": "Review",
+  "title": "Skyloom Relay",
+  "folderPath": "",
+  "status": "Draft",
+  "owner": "Game Design",
+  "tags": [
+    "Playtest",
+    "Blueprint"
+  ],
+  "updatedAt": "",
+  "order": 1,
+  "linkedSpecs": [],
+  "attachments": [],
+  "sheets": [
+    {
+      "id": "trial-ja",
+      "title": "射程の調整",
+      "path": "Sheets/Trial.ja.md",
+      "order": 10
+    },
+    {
+      "id": "trial-en",
+      "title": "Pulse range",
+      "path": "Sheets/Trial.en.md",
+      "order": 20
+    },
+    {
+      "id": "check-ja",
+      "title": "試遊チェック",
+      "path": "Sheets/Check.ja.md",
+      "order": 30
+    },
+    {
+      "id": "check-en",
+      "title": "Playtest checks",
+      "path": "Sheets/Check.en.md",
+      "order": 40
+    }
+  ]
+}

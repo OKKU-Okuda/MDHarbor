@@ -1,0 +1,85 @@
+name: Verify release archives
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Validate the release tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+
+      # Run the verification code from the workflow revision. Treat the requested tag
+      # and downloaded assets as input only, including for manually supplied tags.
+      - name: Read the release checkers
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: verifier
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: .agents/skills/mdharbordev-workflow/scripts/Tests/Distribution
+
+      - name: Read the tagged Git tree and plugin version
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          path: reference
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Plugins/MDHarbor/MDHarbor.uplugin
+
+      - name: Match the published event to the checked out tag
+        if: github.event_name == 'release'
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git -C reference rev-parse HEAD)" == "$GITHUB_SHA" ]]
+
+      - name: Download the three ZIPs and their SHA-256 receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          mkdir archives
+          for file in "MDHarbor-$version-source.zip" "MDHarborSample-$version-UE5.9-source.zip" "MDHarbor-$version-UE5.9-Win64.zip"; do
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D archives -p "$file" -p "$file.sha256"
+            [[ "$(cd archives && sha256sum "$file")" == "$(cat "archives/$file.sha256")" ]]
+          done
+
+      - name: Compare the source, sample and Win64 payloads with the tag
+        shell: pwsh
+        run: |
+          $test = './verifier/.agents/skills/mdharbordev-workflow/scripts/Tests/Distribution/Test-ReleaseArchives.ps1'
+          $report = & $test -Directory ./archives -RepositoryRoot ./reference -ExpectedVersion $env:TAG.Substring(1)
+          if (!$report.passed) { throw 'Release verification failed.' }
+          $report | Select-Object version,commit,editorBuild,sourceFiles,sampleFiles,binaryFiles
+
+      # Check CRCs only after the common verifier has bounded the archive sizes
+      # and reviewed the headers. No release token is needed to inspect files.
+      - name: Check the reviewed ZIPs with a second reader
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in archives/*.zip; do
+            unzip -tq "$file"
+          done

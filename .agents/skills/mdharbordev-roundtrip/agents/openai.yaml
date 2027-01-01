@@ -1,0 +1,4 @@
+interface:
+  display_name: "Markdown 往復試験"
+  short_description: "取り込み、見たまま編集、原文、保存、書き出しでの変化を検査"
+  default_prompt: "$mdharbordev-roundtrip を使い、変更された書式と隣接する保存処理を一時文書で試し、再読込と後処理を確認して。"

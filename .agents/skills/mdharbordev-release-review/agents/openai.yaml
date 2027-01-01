@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor 公開前レビュー"
+  short_description: "配布物の構成と履歴、スキルの対応版、非公開情報の混入を調査"
+  default_prompt: "$mdharbordev-release-review を使い、アップロードせず配布候補の三種類のZIPを照合して。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor 拡張開発"
+  short_description: "コマンド、コードブロック、ライブプレビューを公開APIで拡張"
+  default_prompt: "$mdharbordev-extensions を使い、新しいコードブロックの登録と解除を設計して。"

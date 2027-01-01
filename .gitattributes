@@ -1,0 +1,16 @@
+# Store source files as UTF-8 with stable line endings.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.uasset binary
+*.umap binary
+*.png binary
+*.jpg binary
+*.locres binary
+*.locmeta binary
+*.wav binary
+*.mp4 binary
+*.gif binary
+/.github export-ignore
+/.codex export-ignore
+/.mcp.json export-ignore

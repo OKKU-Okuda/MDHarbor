@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <style>
+    svg:root [fill="#FFFFFF"] { fill: #4c7c9f }
+    svg:root [stroke="#FFFFFF"] { stroke: #4c7c9f }
+    @media (min-width:160px) and (min-height:160px) {
+      svg:root { width:128px; height:128px; position:absolute; inset:0; margin:auto }
+    }
+  </style>
+  <rect x="1.6" y="2.5" width="12.8" height="11" rx="2" fill="#FFFFFF" fill-opacity="0.15" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M6.2 5.7Q6.2 5 6.95 5.4L10.75 7.5Q11.6 8 10.75 8.5L6.95 10.6Q6.2 11 6.2 10.3Z"/>
+</svg>

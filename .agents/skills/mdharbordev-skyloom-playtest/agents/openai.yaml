@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skyloom Relay 試遊"
+  short_description: "実コースの入力、見張りAI、カウンター、ランクと表示を検証"
+  default_prompt: "$mdharbordev-skyloom-playtest を使い、変更に影響するゲーム試験をまとめ、必要な区間だけ実コースで確認して。"

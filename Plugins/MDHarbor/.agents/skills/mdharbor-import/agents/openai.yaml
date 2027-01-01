@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor Markdown"
+  short_description: "Write, import and verify Markdown in Unreal Editor"
+  default_prompt: "Use $mdharbor-import to prepare a local Markdown specification for MDHarbor, preview the import and check its links."

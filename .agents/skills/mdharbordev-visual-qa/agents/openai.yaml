@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor UIレビュー"
+  short_description: "UEの実画面から文字の読みやすさと編集時の操作性を確認する"
+  default_prompt: "$mdharbordev-visual-qa を使い、変更画面に対応する描画試験を選び、同じ入力と表示条件で視認性と操作結果を比較して。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor MCP"
+  short_description: "Connect to Unreal MCP and preview scoped document edits"
+  default_prompt: "Use $mdharbor-mcp to identify this Unreal project and rehearse a change in an isolated session."

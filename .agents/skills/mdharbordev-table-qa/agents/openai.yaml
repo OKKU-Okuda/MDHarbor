@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor 表の操作試験"
+  short_description: "表の選択、セル結合、移動、画像、貼り付けの回帰試験を設計"
+  default_prompt: "$mdharbordev-table-qa を使い、変更に関係する表の操作と取り消しだけを選び、原文とセルの状態を確認して。"

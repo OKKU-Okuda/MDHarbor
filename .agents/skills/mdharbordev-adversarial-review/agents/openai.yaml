@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor 敵対的レビュー"
+  short_description: "UE実装・編集者・品質保証の視点で壊れる操作を反例から検証"
+  default_prompt: "$mdharbordev-adversarial-review を使い、保存競合と非同期の取りこぼしを再現条件付きでレビューして。"

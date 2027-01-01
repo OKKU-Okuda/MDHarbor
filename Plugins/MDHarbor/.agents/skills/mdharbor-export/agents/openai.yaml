@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor Export"
+  short_description: "Review published Markdown, media links and draft status"
+  default_prompt: "Use $mdharbor-export to preview the published document, check its media links and list missing attachments."

@@ -1,0 +1,6 @@
+interface:
+  display_name: "MDHarbor CPU 計測"
+  short_description: "遅い操作を Unreal Insights で計測し、同じ条件で変更前後を比較"
+  default_prompt: "$mdharbordev-profiling を使い、重い操作を切り分けて CPU 計測と修正後の比較を行って。"
+policy:
+  allow_implicit_invocation: true

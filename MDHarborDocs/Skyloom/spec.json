@@ -1,0 +1,340 @@
+{
+  "id": "Skyloom",
+  "title": "Skyloom Relay",
+  "folderPath": "",
+  "status": "Draft",
+  "owner": "Game Design",
+  "tags": [
+    "Sample",
+    "Gameplay",
+    "Blueprint",
+    "UMG",
+    "AI"
+  ],
+  "updatedAt": "",
+  "order": 1,
+  "linkedSpecs": [
+    "SkyloomEngineering",
+    "Workshop"
+  ],
+  "attachments": [
+    "Attachments/Broadcast.png",
+    "Attachments/Counter.en.mp4",
+    "Attachments/Counter.en.png",
+    "Attachments/Counter.ja.mp4",
+    "Attachments/Counter.ja.png",
+    "Attachments/Finish.en.png",
+    "Attachments/Finish.ja.png",
+    "Attachments/Islands.png"
+  ],
+  "sheets": [
+    {
+      "id": "play-ja",
+      "title": "01 ゲーム概要",
+      "path": "Sheets/Play.ja.md",
+      "order": 10
+    },
+    {
+      "id": "play-en",
+      "title": "01 Game brief",
+      "path": "Sheets/Play.en.md",
+      "order": 20
+    },
+    {
+      "id": "controls-ja",
+      "title": "02 操作と移動",
+      "path": "Sheets/Controls.ja.md",
+      "order": 30
+    },
+    {
+      "id": "controls-en",
+      "title": "02 Controls",
+      "path": "Sheets/Controls.en.md",
+      "order": 40
+    },
+    {
+      "id": "route-ja",
+      "title": "03 島と動線",
+      "path": "Sheets/Route.ja.md",
+      "order": 50
+    },
+    {
+      "id": "route-en",
+      "title": "03 Route design",
+      "path": "Sheets/Route.en.md",
+      "order": 60
+    },
+    {
+      "id": "signals-ja",
+      "title": "04 点灯と出口",
+      "path": "Sheets/Signals.ja.md",
+      "order": 70
+    },
+    {
+      "id": "signals-en",
+      "title": "04 Beacons & exit",
+      "path": "Sheets/Signals.en.md",
+      "order": 80
+    },
+    {
+      "id": "encounters-ja",
+      "title": "05 見張りの行動",
+      "path": "Sheets/Encounters.ja.md",
+      "order": 90
+    },
+    {
+      "id": "encounters-en",
+      "title": "05 Sentry behavior",
+      "path": "Sheets/Encounters.en.md",
+      "order": 100
+    },
+    {
+      "id": "recovery-ja",
+      "title": "06 被弾と復帰",
+      "path": "Sheets/Recovery.ja.md",
+      "order": 110
+    },
+    {
+      "id": "recovery-en",
+      "title": "06 Recovery",
+      "path": "Sheets/Recovery.en.md",
+      "order": 120
+    },
+    {
+      "id": "results-ja",
+      "title": "07 評価と再挑戦",
+      "path": "Sheets/Results.ja.md",
+      "order": 130
+    },
+    {
+      "id": "results-en",
+      "title": "07 Grades & retry",
+      "path": "Sheets/Results.en.md",
+      "order": 140
+    },
+    {
+      "id": "parts-ja",
+      "title": "08 造形と動き",
+      "path": "Sheets/Parts.ja.md",
+      "order": 150
+    },
+    {
+      "id": "parts-en",
+      "title": "08 Art direction",
+      "path": "Sheets/Parts.en.md",
+      "order": 160
+    },
+    {
+      "id": "hud-ja",
+      "title": "09 画面設計",
+      "path": "Sheets/Hud.ja.md",
+      "order": 170
+    },
+    {
+      "id": "hud-en",
+      "title": "09 Interface",
+      "path": "Sheets/Hud.en.md",
+      "order": 180
+    },
+    {
+      "id": "audio-ja",
+      "title": "10 効果音",
+      "path": "Sheets/Audio.ja.md",
+      "order": 190
+    },
+    {
+      "id": "audio-en",
+      "title": "10 Sound cues",
+      "path": "Sheets/Audio.en.md",
+      "order": 200
+    },
+    {
+      "id": "tuning-ja",
+      "title": "11 バランス調整",
+      "path": "Sheets/Tuning.ja.md",
+      "order": 210
+    },
+    {
+      "id": "tuning-en",
+      "title": "11 Tuning",
+      "path": "Sheets/Tuning.en.md",
+      "order": 220
+    },
+    {
+      "id": "playtest-ja",
+      "title": "12 試遊設計",
+      "path": "Sheets/Playtest.ja.md",
+      "order": 230
+    },
+    {
+      "id": "playtest-en",
+      "title": "12 Playtest",
+      "path": "Sheets/Playtest.en.md",
+      "order": 240
+    }
+  ],
+  "assets": [
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_Beacon.BP_Beacon",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_Courier.BP_Courier",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_RelayGameMode.BP_RelayGameMode",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_Sentinel.BP_Sentinel",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_SunGate.BP_SunGate",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_Windmill.BP_Windmill",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Data/DA_RelayTuning.DA_RelayTuning",
+      "type": "/Script/MDHarborSample.RelayTuning",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Maps/L_SkyloomRelay.L_SkyloomRelay",
+      "type": "/Script/Engine.World",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Materials/M_Firefly.M_Firefly",
+      "type": "/Script/Engine.Material",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Compass.SM_Compass",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Courier.SM_Courier",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_GateLocked.SM_GateLocked",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Jet.SM_Jet",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_LevelWalk.SM_LevelWalk",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Paver.SM_Paver",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_RiseWalk.SM_RiseWalk",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_SeedRotor.SM_SeedRotor",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_SignalWave.SM_SignalWave",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Sounds/SW_Crossing.SW_Crossing",
+      "type": "/Script/Engine.SoundWave",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Sounds/SW_Dash.SW_Dash",
+      "type": "/Script/Engine.SoundWave",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Sounds/SW_Hit.SW_Hit",
+      "type": "/Script/Engine.SoundWave",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Sounds/SW_Light.SW_Light",
+      "type": "/Script/Engine.SoundWave",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Sounds/SW_Pulse.SW_Pulse",
+      "type": "/Script/Engine.SoundWave",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/UI/WBP_RelayHUD.WBP_RelayHUD",
+      "type": "/Script/UMGEditor.WidgetBlueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayHUDWidget",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayRunner",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayTuning",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    }
+  ]
+}

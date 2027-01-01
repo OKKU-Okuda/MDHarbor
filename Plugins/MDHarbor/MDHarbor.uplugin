@@ -1,0 +1,55 @@
+{
+	"FileVersion": 3,
+	"Version": 8,
+	"VersionName": "0.7.1",
+	"FriendlyName": "MDHarbor",
+	"CreatedBy": "OKKU-Okuda",
+	"Description": "Edit Markdown design documents, organize sheets and navigate between specifications and Unreal assets.",
+	"Category": "Editor",
+	"CanContainContent": true,
+	"LocalizationTargets": [
+		{
+			"Name": "MDHarbor",
+			"LoadingPolicy": "Editor"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ToolsetRegistry",
+			"Enabled": true,
+			"TargetAllowList": ["Editor"]
+		}
+	],
+	"Modules": [
+		{
+			"Name": "MDHarbor",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "MDHarborMermaid",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": ["Win64", "Mac", "Linux"]
+		},
+		{
+			"Name": "MDHarborMermaidTests",
+			"Type": "EditorNoCommandlet",
+			"LoadingPhase": "None",
+			"PlatformAllowList": ["Win64", "Mac", "Linux"],
+			"TargetConfigurationAllowList": ["Debug", "DebugGame", "Development"]
+		},
+		{
+			"Name": "MDHarborTests",
+			"Type": "Editor",
+			"LoadingPhase": "PostEngineInit",
+			"TargetConfigurationAllowList": ["Debug", "DebugGame", "Development"]
+		},
+		{
+			"Name": "MDHarborMcp",
+			"Type": "Editor",
+			"LoadingPhase": "PostEngineInit",
+			"TargetConfigurationAllowList": ["Debug", "DebugGame", "Development"]
+		}
+	]
+}

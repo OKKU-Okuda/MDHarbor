@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor References"
+  short_description: "Trace Unreal links to assets, members and Blueprint pins"
+  default_prompt: "Use $mdharbor-references to verify Unreal links and their backlinks in the selected document."

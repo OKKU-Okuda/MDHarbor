@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor の Perforce 試験"
+  short_description: "P4 の更新検出、同期中の保護、確認失敗時の復旧を隔離環境で検証"
+  default_prompt: "$mdharbordev-perforce を使い、変更範囲に合わせて Quick または隔離デポを選び、取得・下書き保護・停止と後処理を確認して。"

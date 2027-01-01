@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor 多言語表示"
+  short_description: "UEのUI原文と8言語のカタログ、実際の表示を照らし合わせる"
+  default_prompt: "$mdharbordev-localization を使い、変更した画面の訳と翻訳リソースを点検して。"

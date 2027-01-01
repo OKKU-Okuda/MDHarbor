@@ -1,0 +1,14 @@
+{
+  "target": "ueasset:/Game/Skyloom/Data/DA_RelayTuning.DA_RelayTuning#property/PulseRadius",
+  "action": "ueasset:/Game/Skyloom/Blueprints/BP_Courier.BP_Courier#function/Pulse",
+  "ja": {
+    "incoming": "- [ ] 左右の庭でも同じ手順を試す",
+    "typed": "パルスを1回撃つ。",
+    "saved": "橋の中央に立つ。**パルス**を1回撃つ。"
+  },
+  "en": {
+    "incoming": "- [ ] Repeat the check in both gardens",
+    "typed": " Fire one pulse.",
+    "saved": "Stand halfway across the bridge. Fire **one pulse**."
+  }
+}

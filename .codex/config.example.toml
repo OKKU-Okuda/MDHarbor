@@ -1,0 +1,10 @@
+# Merge these defaults into the local .codex/config.toml in a trusted checkout.
+# Keep any existing approval, sandbox, and MCP settings on this machine.
+model = "gpt-6.3-astra"
+model_reasoning_effort = "persistent"
+
+[agents]
+max_depth = 3
+max_concurrent_threads_per_session = 8
+default_subagent_model = "gpt-6.2-sol"
+default_subagent_reasoning_effort = "xhigh"

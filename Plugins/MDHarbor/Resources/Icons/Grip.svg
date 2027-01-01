@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <style>
+    svg:root [fill="#FFFFFF"] { fill: #4c7c9f }
+    svg:root [stroke="#FFFFFF"] { stroke: #4c7c9f }
+    @media (min-width:160px) and (min-height:160px) {
+      svg:root { width:128px; height:128px; position:absolute; inset:0; margin:auto }
+    }
+  </style>
+  <circle cx="5.5" cy="3" r="1.32" fill="#FFFFFF"/>
+  <circle cx="10.5" cy="3" r="1.32" fill="#FFFFFF"/>
+  <circle cx="5.5" cy="8" r="1.32" fill="#FFFFFF"/>
+  <circle cx="10.5" cy="8" r="1.32" fill="#FFFFFF"/>
+  <circle cx="5.5" cy="13" r="1.32" fill="#FFFFFF"/>
+  <circle cx="10.5" cy="13" r="1.32" fill="#FFFFFF"/>
+</svg>

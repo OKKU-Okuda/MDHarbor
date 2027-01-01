@@ -1,0 +1,12 @@
+﻿{
+  "title": "Implementation notes",
+  "description": "Add a sheet to track related source files and assets.",
+  "status": "Draft",
+  "tags": [],
+  "sheets": [
+    {
+      "title": "Implementation notes",
+      "body": "# Implementation notes\r\n\r\n## Related source files\r\n\r\n## Related assets\r\n\r\n## Test results\r\n"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "Workshop",
+  "title": "Workshop",
+  "folderPath": "",
+  "status": "Draft",
+  "owner": "Design & QA",
+  "tags": [
+    "Workshop",
+    "Sample",
+    "Review"
+  ],
+  "updatedAt": "",
+  "order": 10,
+  "linkedSpecs": [
+    "Skyloom",
+    "SkyloomEngineering"
+  ],
+  "attachments": [
+    "Attachments/editor-example.png"
+  ],
+  "sheets": [
+    {
+      "id": "workshop-ja",
+      "title": "01 仕様レビュー",
+      "path": "Sheets/Workshop.ja.md",
+      "order": 10
+    },
+    {
+      "id": "workshop-en",
+      "title": "01 Design review",
+      "path": "Sheets/Workshop.en.md",
+      "order": 20
+    },
+    {
+      "id": "trace-ja",
+      "title": "02 不具合の切り分け",
+      "path": "Sheets/Trace.ja.md",
+      "order": 30
+    },
+    {
+      "id": "trace-en",
+      "title": "02 Triage lab",
+      "path": "Sheets/Trace.en.md",
+      "order": 40
+    }
+  ],
+  "assets": [
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_Courier.BP_Courier",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_Sentinel.BP_Sentinel",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Data/DA_RelayTuning.DA_RelayTuning",
+      "type": "/Script/MDHarborSample.RelayTuning",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/UI/WBP_RelayHUD.WBP_RelayHUD",
+      "type": "/Script/UMGEditor.WidgetBlueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayRunner",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelaySentinel",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,511 @@
+{
+  "id": "SkyloomEngineering",
+  "title": "Skyloom Engineering",
+  "folderPath": "",
+  "status": "Draft",
+  "owner": "Gameplay Engineering",
+  "tags": [
+    "Sample",
+    "C++",
+    "Blueprint",
+    "QA",
+    "Localization"
+  ],
+  "updatedAt": "",
+  "order": 2,
+  "linkedSpecs": [
+    "Skyloom",
+    "Workshop"
+  ],
+  "attachments": [],
+  "sheets": [
+    {
+      "id": "overview-ja",
+      "title": "01 構成と起動",
+      "path": "Sheets/Overview.ja.md",
+      "order": 10
+    },
+    {
+      "id": "overview-en",
+      "title": "01 Runtime map",
+      "path": "Sheets/Overview.en.md",
+      "order": 20
+    },
+    {
+      "id": "motion-ja",
+      "title": "02 移動の実装",
+      "path": "Sheets/Motion.ja.md",
+      "order": 30
+    },
+    {
+      "id": "motion-en",
+      "title": "02 Character motion",
+      "path": "Sheets/Motion.en.md",
+      "order": 40
+    },
+    {
+      "id": "activation-ja",
+      "title": "03 パルスの伝播",
+      "path": "Sheets/Activation.ja.md",
+      "order": 50
+    },
+    {
+      "id": "activation-en",
+      "title": "03 Signal dispatch",
+      "path": "Sheets/Activation.en.md",
+      "order": 60
+    },
+    {
+      "id": "brain-ja",
+      "title": "04 AI の実装",
+      "path": "Sheets/Brain.ja.md",
+      "order": 70
+    },
+    {
+      "id": "brain-en",
+      "title": "04 Interception AI",
+      "path": "Sheets/Brain.en.md",
+      "order": 80
+    },
+    {
+      "id": "scoring-ja",
+      "title": "05 記録と初期化",
+      "path": "Sheets/Scoring.ja.md",
+      "order": 90
+    },
+    {
+      "id": "scoring-en",
+      "title": "05 Scoring & reset",
+      "path": "Sheets/Scoring.en.md",
+      "order": 100
+    },
+    {
+      "id": "screen-ja",
+      "title": "06 HUD の実装",
+      "path": "Sheets/Screen.ja.md",
+      "order": 110
+    },
+    {
+      "id": "screen-en",
+      "title": "06 HUD implementation",
+      "path": "Sheets/Screen.en.md",
+      "order": 120
+    },
+    {
+      "id": "graphs-ja",
+      "title": "07 BP グラフ",
+      "path": "Sheets/Graphs.ja.md",
+      "order": 130
+    },
+    {
+      "id": "graphs-en",
+      "title": "07 Blueprint graphs",
+      "path": "Sheets/Graphs.en.md",
+      "order": 140
+    },
+    {
+      "id": "assets-ja",
+      "title": "08 アセット生成",
+      "path": "Sheets/Assets.ja.md",
+      "order": 150
+    },
+    {
+      "id": "assets-en",
+      "title": "08 Asset pipeline",
+      "path": "Sheets/Assets.en.md",
+      "order": 160
+    },
+    {
+      "id": "scene-ja",
+      "title": "09 マップと負荷",
+      "path": "Sheets/Scene.ja.md",
+      "order": 170
+    },
+    {
+      "id": "scene-en",
+      "title": "09 Level assembly",
+      "path": "Sheets/Scene.en.md",
+      "order": 180
+    },
+    {
+      "id": "locale-ja",
+      "title": "10 翻訳と効果音",
+      "path": "Sheets/Locale.ja.md",
+      "order": 190
+    },
+    {
+      "id": "locale-en",
+      "title": "10 Text & audio",
+      "path": "Sheets/Locale.en.md",
+      "order": 200
+    },
+    {
+      "id": "tests-ja",
+      "title": "11 回帰試験",
+      "path": "Sheets/Tests.ja.md",
+      "order": 210
+    },
+    {
+      "id": "tests-en",
+      "title": "11 Regression tests",
+      "path": "Sheets/Tests.en.md",
+      "order": 220
+    },
+    {
+      "id": "library-ja",
+      "title": "12 資料の保守",
+      "path": "Sheets/Library.ja.md",
+      "order": 230
+    },
+    {
+      "id": "library-en",
+      "title": "12 Document care",
+      "path": "Sheets/Library.en.md",
+      "order": 240
+    }
+  ],
+  "assets": [
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_Beacon.BP_Beacon",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_Courier.BP_Courier",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_RelayGameMode.BP_RelayGameMode",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_Sentinel.BP_Sentinel",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_SunGate.BP_SunGate",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Blueprints/BP_Windmill.BP_Windmill",
+      "type": "/Script/Engine.Blueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Data/DA_RelayTuning.DA_RelayTuning",
+      "type": "/Script/MDHarborSample.RelayTuning",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Maps/L_SkyloomRelay.L_SkyloomRelay",
+      "type": "/Script/Engine.World",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Materials/M_Firefly.M_Firefly",
+      "type": "/Script/Engine.Material",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Materials/M_Horizon.M_Horizon",
+      "type": "/Script/Engine.Material",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Materials/M_Sunwash.M_Sunwash",
+      "type": "/Script/Engine.Material",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_ApricotTree.SM_ApricotTree",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Bramble.SM_Bramble",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Cascade.SM_Cascade",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Chevron.SM_Chevron",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_CourierLamps.SM_CourierLamps",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Cumulus.SM_Cumulus",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Cypress.SM_Cypress",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Daisies.SM_Daisies",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Daylight.SM_Daylight",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Flag.SM_Flag",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_FloatingGarden.SM_FloatingGarden",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_GateOpen.SM_GateOpen",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Grass.SM_Grass",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Landing.SM_Landing",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Lantern.SM_Lantern",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_LevelWalk.SM_LevelWalk",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_LotusIdle.SM_LotusIdle",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_LotusLit.SM_LotusLit",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_LotusPost.SM_LotusPost",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_MillSails.SM_MillSails",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_MintTree.SM_MintTree",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Orbit.SM_Orbit",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_PaintedSky.SM_PaintedSky",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_RiseWalk.SM_RiseWalk",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Rubble.SM_Rubble",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Sentry.SM_Sentry",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_SentryRest.SM_SentryRest",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_SentryThreat.SM_SentryThreat",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_SunGate.SM_SunGate",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Meshes/SM_Windmill.SM_Windmill",
+      "type": "/Script/Engine.StaticMesh",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Sounds/SW_Crossing.SW_Crossing",
+      "type": "/Script/Engine.SoundWave",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Sounds/SW_Dash.SW_Dash",
+      "type": "/Script/Engine.SoundWave",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Sounds/SW_Hit.SW_Hit",
+      "type": "/Script/Engine.SoundWave",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Sounds/SW_Light.SW_Light",
+      "type": "/Script/Engine.SoundWave",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/Sounds/SW_Pulse.SW_Pulse",
+      "type": "/Script/Engine.SoundWave",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Game/Skyloom/UI/WBP_RelayHUD.WBP_RelayHUD",
+      "type": "/Script/UMGEditor.WidgetBlueprint",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayBeacon",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayDevice",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayGameMode",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayGate",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayGlyph",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayHUDWidget",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayPlayerController",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayRunner",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelaySentinel",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    },
+    {
+      "path": "/Script/MDHarborSample.RelayWindmill",
+      "type": "Class",
+      "role": "Markdown",
+      "note": ""
+    }
+  ]
+}

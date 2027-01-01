@@ -1,0 +1,64 @@
+# Keep Unreal build products, IDE data and local credentials out of a source release.
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+HostProject/
+.vs/
+.idea/
+.vscode/
+*.sln
+*.slnx
+*.suo
+*.user
+*.uproject
+*.uprojectdirs
+*.pdb
+*.log
+*.tmp
+*.bak
+*.key
+*.pem
+*.pfx
+*.p12
+.env
+.env.*
+.npmrc
+.DS_Store
+Thumbs.db
+
+# Publish client skills only. Keep per-user settings private.
+/.agents/*
+/.claude/*
+!/.agents/skills/
+!/.claude/skills/
+/.agents/skills/*
+/.claude/skills/*
+!/.agents/skills/mdharbor-*/
+!/.claude/skills/mdharbor-*/
+
+# Do not add project-specific instructions, documents, captures or downloaded packages.
+.codex/
+MDHarborDocs/
+.mdharbor_drafts/
+Attachments/
+Screenshots/
+node_modules/
+*.zip
+*.tgz
+*.7z
+*.tar
+*.tar.gz
+
+# Only compiled resources for this plugin belong under Content.
+/Content/*
+!/Content/Localization/
+/Content/Localization/*
+!/Content/Localization/MDHarbor/
+/Content/Localization/MDHarbor/**
+!/Content/Localization/MDHarbor/*/
+!/Content/Localization/MDHarbor/MDHarbor.locmeta
+!/Content/Localization/MDHarbor/*/MDHarbor.locres
+
+# Setup installs the renderer and its upstream license as a local pair.
+/Resources/ThirdParty/mermaid/

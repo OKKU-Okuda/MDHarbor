@@ -1,0 +1,22 @@
+﻿{
+  "title": "Game feature specification",
+  "description": "Document a feature’s purpose, controls, data and implementation references.",
+  "status": "Draft",
+  "tags": [
+    "feature"
+  ],
+  "sheets": [
+    {
+      "title": "Overview",
+      "body": "# Overview\r\n\r\n## Purpose\r\n\r\n## Player experience\r\n\r\n## Decisions\r\n"
+    },
+    {
+      "title": "Specification",
+      "body": "# Specification\r\n\r\n## Input\r\n\r\n## Processing\r\n\r\n## Output\r\n"
+    },
+    {
+      "title": "Implementation references",
+      "body": "# Implementation references\r\n\r\n## Source\r\n\r\n## Assets\r\n"
+    }
+  ]
+}

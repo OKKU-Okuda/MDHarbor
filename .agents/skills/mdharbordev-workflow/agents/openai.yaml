@@ -1,0 +1,4 @@
+interface:
+  display_name: "MDHarbor 開発と検証"
+  short_description: "UEのビルド、ネイティブテスト、実演用の隔離環境を準備して検証"
+  default_prompt: "$mdharbordev-workflow を使い、差分と利用元から必要な試験を選び、一時環境の後処理と未確認範囲まで報告して。"

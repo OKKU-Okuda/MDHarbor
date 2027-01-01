@@ -1,0 +1,6 @@
+/.mdharbor_cache/
+/.mdharbor_drafts/
+/.tmp/
+/*.lock
+.mdharbor-*.writing
+.mdharbor-*.backup

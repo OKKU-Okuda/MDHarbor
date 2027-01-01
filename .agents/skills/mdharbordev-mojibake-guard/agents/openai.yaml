@@ -1,0 +1,4 @@
+interface:
+  display_name: "日本語の文字コード検査"
+  short_description: "UEのソース、翻訳と文書をUTF-8で検査し、表示の問題と切り分ける"
+  default_prompt: "$mdharbordev-mojibake-guard を使い、変更した日本語が崩れていないかファイルと表示を切り分けて。"

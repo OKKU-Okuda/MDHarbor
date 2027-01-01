@@ -1,0 +1,22 @@
+# Keep source and license checksums stable on every checkout.
+* text=auto eol=lf
+*.bat text eol=crlf
+Resources/Icons/*.svg text eol=lf
+Docs/Images/*.png binary
+Resources/Icon128.png binary
+*.locmeta binary
+*.locres binary
+*.uasset binary
+*.umap binary
+
+# Issue forms belong to the standalone repository, outside the installable ZIP.
+.github export-ignore
+.github/** export-ignore
+
+# A developer may have the renderer tracked in a private host project.
+Resources/ThirdParty/mermaid export-ignore
+Resources/ThirdParty/mermaid/** export-ignore
+Binaries export-ignore
+Intermediate export-ignore
+Saved export-ignore
+DerivedDataCache export-ignore
