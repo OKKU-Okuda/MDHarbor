@@ -28,7 +28,7 @@ jobs:
       # Run the verification code from the workflow revision. Treat the requested tag
       # and downloaded assets as input only, including for manually supplied tags.
       - name: Read the release checkers
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}
           path: verifier
@@ -37,7 +37,7 @@ jobs:
           sparse-checkout: .agents/skills/mdharbordev-workflow/scripts/Tests/Distribution
 
       - name: Read the tagged Git tree and plugin version
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ env.TAG }}
           path: reference

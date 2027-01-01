@@ -1,0 +1,94 @@
+name: Checks
+
+# A required check needs a result even for a documentation-only pull request.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      SCRIPTS: ./.agents/skills/mdharbordev-workflow/scripts
+    steps:
+      - name: Check out the complete tree without retaining credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check the project, plugin version and installation examples
+        run: |
+          $project = & "$env:SCRIPTS/Development/Test-Workspace.ps1"
+          $project | Select-Object Project, Engine, Plugin, Commit
+          $version = $project.Plugin
+          $heading = Get-Content -LiteralPath Plugins/MDHarbor/CHANGELOG.md -Encoding UTF8 -TotalCount 1
+          if ($heading -cne "# MDHarbor $version") { throw 'Update the plugin changelog heading.' }
+          foreach ($guide in 'README.md', 'README_ja.md') {
+            $body = Get-Content -LiteralPath "Plugins/MDHarbor/$guide" -Raw -Encoding UTF8
+            if (!$body.Contains("MDHarbor-$version-source.zip") -or
+                !$body.Contains("MDHarbor-$version-UE$($project.Engine)-Win64.zip")) {
+              throw "Review the release filenames in $guide."
+            }
+          }
+
+      - name: Inspect committed files and test release path handling
+        run: |
+          $tree = & "$env:SCRIPTS/Tests/Distribution/Test-ReleaseArchives.ps1" -TreeOnly
+          if ($tree.passed -isnot [bool] -or !$tree.passed -or $tree.commit -cne $env:GITHUB_SHA) {
+            throw 'Unexpected release tree.'
+          }
+          $tree
+          $paths = & "$env:SCRIPTS/Tests/Distribution/Test-ReleasePaths.ps1"
+          if ($paths.passed -isnot [bool] -or !$paths.passed) { throw 'Release path checks failed.' }
+          $paths
+
+      - name: Check localization and the distributed skill copies
+        run: |
+          & "$env:SCRIPTS/Localization/Compile-Localization.ps1" -Check
+          $skills = @(& './.agents/skills/mdharbordev-release-review/scripts/Get-SkillFingerprints.ps1')
+          if (!$skills.Count -or $false -in $skills.MatchesProject) { throw 'Review distributed skills.' }
+          "Verified $($skills.Count) skill files."
+
+      - name: Test change selection and UE log handling without launching the editor
+        run: |
+          foreach ($name in 'Test-SkyloomImpact', 'Test-SkyloomRunner') {
+            $result = & "$env:SCRIPTS/Tests/Workflows/$name.ps1"
+            if ($result.passed -isnot [bool] -or !$result.passed) { throw "$name failed." }
+            $result | Format-List
+          }
+
+      - name: Test offline MCP checks in PowerShell 7
+        run: |
+          foreach ($name in 'Test-McpDispatch', 'Test-McpPacing') {
+            $result = & "$env:SCRIPTS/Tests/Workflows/$name.ps1"
+            if ($result.passed -isnot [bool] -or !$result.passed -or $result.network -ne $false) {
+              throw "$name failed or did not run offline."
+            }
+            $result
+          }
+
+      - name: Test offline MCP checks in Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          foreach ($name in 'Test-McpDispatch', 'Test-McpPacing') {
+            $result = & "$env:SCRIPTS/Tests/Workflows/$name.ps1"
+            if ($result.passed -isnot [bool] -or !$result.passed -or $result.network -ne $false) {
+              throw "$name failed or did not run offline."
+            }
+            $result
+          }
