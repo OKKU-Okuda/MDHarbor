@@ -1,10 +1,14 @@
 # Editing a playtest plan in MDHarbor
 
-[Watch the English demo](MDHarbor.en.mp4) · [日本語版を再生](MDHarbor.ja.mp4) · [Project](../../README.md) · [日本語トップ](../../README_ja.md)
+[Download English MP4 (21 MB)](https://github.com/OKKU-Okuda/MDHarbor/raw/refs/heads/main/Docs/Showcase/MDHarbor.en.mp4) · [日本語版 MP4 をダウンロード（20 MB）](https://github.com/OKKU-Okuda/MDHarbor/raw/refs/heads/main/Docs/Showcase/MDHarbor.ja.mp4) · [Project](../../README.md) · [日本語トップ](../../README_ja.md)
+
+Offline, open [MDHarbor.en.mp4](MDHarbor.en.mp4) in this folder. オフラインでは同じフォルダの [MDHarbor.ja.mp4](MDHarbor.ja.mp4) を開いてください。
 
 Change the trial radius in the playtest plan, add a diagram and follow the tuning asset back to the edited sheet.
 
 テスト用の半径を変えて図を追加し、調整用アセットから仕様書の該当行へ戻ります。
+
+## Chapters for the full 70-second demo · 本編（70秒）のチャプター
 
 | Time | In Unreal Editor | UE での操作 |
 | --- | --- | --- |

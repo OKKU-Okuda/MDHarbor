@@ -1,4 +1,4 @@
-name: Checks
+name: MDHarbor project checks
 
 # A required check needs a result even for a documentation-only pull request.
 on:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   checks:
-    name: checks
+    name: Project files and offline tests
     runs-on: windows-latest
     timeout-minutes: 10
     defaults:
