@@ -14,19 +14,21 @@
 
 ## MDHarbor を導入する
 
-[GitHub Releases](https://github.com/OKKU-Okuda/MDHarbor/releases) の **Assets** から、用途に合う v0.7.1 の ZIP（Windows 64ビット版）を選びます。
+ダウンロード前に UE 5.9 のインストール先で `Engine/Binaries/Win64/UnrealEditor.modules` を開き、`BuildId` を確認します。`61469031` なら Win64 のビルド済み版をそのまま使え、手元でのビルドは不要です。
 
 | 用途 | ZIP |
 | --- | --- |
-| UE 5.9（ビルド ID `61469031`）でビルド済み版を使う | `MDHarbor-0.7.1-UE5.9-Win64.zip` |
-| [ビルド ID](Docs/Distribution-ja.md) が異なる場合や C++ プロジェクトでソースからビルドする | `MDHarbor-0.7.1-source.zip` |
-| 付属の仕様書とアセットで試す | `MDHarborSample-0.7.1-UE5.9-source.zip` |
+| ビルド ID `61469031` でビルド済み版を使う | [`MDHarbor-0.7.1-UE5.9-Win64.zip`](https://github.com/OKKU-Okuda/MDHarbor/releases/download/v0.7.1/MDHarbor-0.7.1-UE5.9-Win64.zip) |
+| [ビルド ID](Docs/Distribution-ja.md) が異なる場合や C++ プロジェクトでソースからビルドする | [`MDHarbor-0.7.1-source.zip`](https://github.com/OKKU-Okuda/MDHarbor/releases/download/v0.7.1/MDHarbor-0.7.1-source.zip) |
+| 付属の仕様書とアセットで試す | [`MDHarborSample-0.7.1-UE5.9-source.zip`](https://github.com/OKKU-Okuda/MDHarbor/releases/download/v0.7.1/MDHarborSample-0.7.1-UE5.9-source.zip) |
 
-ソース版と[サンプルプロジェクト](#初回起動)には C++ ビルド環境が必要です。サンプルはプラグインを含むため、別のフォルダに一式展開します。
+各 ZIP の SHA-256 へのリンクは [v0.7.1 配布ページの表](https://github.com/OKKU-Okuda/MDHarbor/releases/tag/v0.7.1)にあります。ソース版と[サンプルプロジェクト](#初回起動)には C++ ビルド環境が必要です。サンプルはプラグインを含むため、別のフォルダに一式展開します。
 
 既存のプロジェクトでは UE を閉じ、旧版があれば退避します。`Plugins/` にプラグインの ZIP を展開し、`Plugins/MDHarbor/MDHarbor.uplugin` を確認して **MDHarbor** を有効にします。ソース版では **Development Editor** ターゲットをビルドします。再起動後に **ウィンドウ → MDHarbor** を開きます。
 
-左側のツリーの上にある **＋** で仕様書を作成し、**編集** を選びます。空の段落で `/property` を入力し、候補からプロパティを選びます。**Ctrl+S** で保存してリンクを開いてみてください。
+1. 左側のツリーの上にある **＋** で仕様書を作成し、**編集** を選びます。コンテンツブラウザから Blueprint などのアセットを本文へドラッグします。
+2. **Ctrl+S** で保存し、リンクをクリックしてアセットを開きます。
+3. コンテンツブラウザで同じアセットを右クリックし、**MDHarbor → 関連する仕様書を開く** から元のシートと行を選ぶと、リンクを挿入した場所に戻れます。
 
 ## ドキュメント
 
