@@ -12,6 +12,7 @@ Write Markdown specifications in Unreal Editor. Select text to format it, drag a
 
 | Package | Environment | What you need |
 | --- | --- | --- |
+| 0.7.1 · prebuilt plugin | Unreal Engine 5.9 · Win64 | Build ID `61469031` · no local build required |
 | 0.7.1 · editor plugin source | Unreal Engine 5.9 · Win64 | A C++ project and the Development Editor toolchain |
 
 The plugin runs in the editor. Its core editing features work offline. No Mermaid setup, AI client or MCP connection is required. Skyloom Relay is available separately in the sample package.
@@ -20,13 +21,15 @@ The plugin runs in the editor. Its core editing features work offline. No Mermai
 
 ## Prebuilt plugin
 
-When `MDHarbor-0.7.1-UE5.9-Win64.zip` is available on [GitHub Releases](https://github.com/OKKU-Okuda/MDHarbor/releases), compare it with the matching `.sha256` before opening it. Close UE, move any previous copy aside and extract `MDHarbor` into the project's `Plugins` directory, including `.agents` and `.claude`. If your editor build ID differs, use the source package below.
+Check `BuildId` in your UE installation's `Engine/Binaries/Win64/UnrealEditor.modules`. If it is `61469031`, download [`MDHarbor-0.7.1-UE5.9-Win64.zip`](https://github.com/OKKU-Okuda/MDHarbor/releases/download/v0.7.1/MDHarbor-0.7.1-UE5.9-Win64.zip). If it differs, use the source package below.
+
+Before opening the ZIP, verify it against the matching `.sha256` linked in the [v0.7.1 release table](https://github.com/OKKU-Okuda/MDHarbor/releases/tag/v0.7.1). Close UE, move any previous copy aside and extract `MDHarbor` into the project's `Plugins` directory, including `.agents` and `.claude`. Enable **MDHarbor**, restart and choose **Window → MDHarbor**.
 
 ## Install from source
 
 If you are upgrading from an earlier plugin name, close the editor and move the old plugin folder outside the project's plugin search path. Update explicit plugin references in the project descriptor and rebuild. Leave the document library and its hidden folders in place. MDHarbor can still read and edit [older Markdown formats](Docs/en/Markdown.md).
 
-1. Extract `MDHarbor-0.7.1-source.zip` or open `Plugins/MDHarbor/` in a repository checkout. Copy the **one folder** containing the descriptor into your project's `Plugins/` directory. Keep the icons, translations and hidden skill folders alongside the source.
+1. Extract [`MDHarbor-0.7.1-source.zip`](https://github.com/OKKU-Okuda/MDHarbor/releases/download/v0.7.1/MDHarbor-0.7.1-source.zip) or open `Plugins/MDHarbor/` in a repository checkout. Copy the **one folder** containing the descriptor into your project's `Plugins/` directory. Keep the icons, translations and hidden skill folders alongside the source.
 2. Check the layout below. Enable **MDHarbor** for the project. Close the editor and build the project's **Development Editor** target for Win64. Restart the editor.
 3. Open **Window → MDHarbor**. You can also run `MDHarbor.Open` in the editor console.
 

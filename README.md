@@ -14,19 +14,21 @@ Edit text and tables in place, resize images by dragging, or switch to Markdown 
 
 ## Install MDHarbor
 
-On [GitHub Releases](https://github.com/OKKU-Okuda/MDHarbor/releases), look under **Assets** for the v0.7.1 ZIP that fits your Windows x64 setup.
+Before downloading, check `BuildId` in your UE 5.9 installation's `Engine/Binaries/Win64/UnrealEditor.modules`. If it is `61469031`, the prebuilt Win64 plugin needs no local build.
 
 | Use case | ZIP |
 | --- | --- |
-| Prebuilt plugin for UE 5.9 (build ID `61469031`) | `MDHarbor-0.7.1-UE5.9-Win64.zip` |
-| Build from source for a different [build ID](Docs/Distribution.md) or a C++ project | `MDHarbor-0.7.1-source.zip` |
-| Try MDHarbor with example documents and assets | `MDHarborSample-0.7.1-UE5.9-source.zip` |
+| Prebuilt plugin for build ID `61469031` | [`MDHarbor-0.7.1-UE5.9-Win64.zip`](https://github.com/OKKU-Okuda/MDHarbor/releases/download/v0.7.1/MDHarbor-0.7.1-UE5.9-Win64.zip) |
+| Build from source for a different [build ID](Docs/Distribution.md) or a C++ project | [`MDHarbor-0.7.1-source.zip`](https://github.com/OKKU-Okuda/MDHarbor/releases/download/v0.7.1/MDHarbor-0.7.1-source.zip) |
+| Try MDHarbor with example documents and assets | [`MDHarborSample-0.7.1-UE5.9-source.zip`](https://github.com/OKKU-Okuda/MDHarbor/releases/download/v0.7.1/MDHarborSample-0.7.1-UE5.9-source.zip) |
 
-The source plugin and [sample project](#open-the-project) require C++ build tools. Extract the sample to a separate folder. It already includes the plugin.
+The [v0.7.1 release table](https://github.com/OKKU-Okuda/MDHarbor/releases/tag/v0.7.1) links to each ZIP's SHA-256 checksum. The source plugin and [sample project](#open-the-project) require C++ build tools. Extract the sample to a separate folder. It already includes the plugin.
 
 For an existing project, close Unreal Editor and move any previous plugin copy aside. Extract the plugin ZIP into `Plugins/` so the descriptor is at `Plugins/MDHarbor/MDHarbor.uplugin`. Enable **MDHarbor**, build **Development Editor** if using source, then restart and open **Window → MDHarbor**.
 
-Use **+** above the left tree to create a document and choose **Edit**. In an empty paragraph, type `/property` and select a property from the results. Press **Ctrl+S** to save, then follow the link.
+1. Use **+** above the left tree to create a document and choose **Edit**. Drag a Blueprint or other asset from the Content Browser into the text.
+2. Press **Ctrl+S** to save, then click the link to open the asset.
+3. In the Content Browser, right-click the same asset and choose **MDHarbor → Open related document**. Select the original sheet and line to return to the link.
 
 ## Documentation
 

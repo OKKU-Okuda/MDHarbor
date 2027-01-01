@@ -12,6 +12,7 @@ Unreal Editor の中で仕様書を書き、仕様書から関連するアセッ
 
 | 配布物 | 対象環境 | 必要なもの |
 | --- | --- | --- |
+| 0.7.1 ビルド済み版 | Unreal Engine 5.9・Win64 | ビルド ID `61469031`・手元でのビルドは不要 |
 | 0.7.1 エディタ用プラグインのソース | Unreal Engine 5.9・Win64 | C++ プロジェクト、Development Editor のビルド環境 |
 
 基本の編集機能はオフラインで使えます。Mermaid、AI クライアント、MCP 接続は任意です。ゲームはサンプル版で遊べます。
@@ -20,13 +21,15 @@ Unreal Editor の中で仕様書を書き、仕様書から関連するアセッ
 
 ## ビルド済み版
 
-[GitHub Releases](https://github.com/OKKU-Okuda/MDHarbor/releases) に `MDHarbor-0.7.1-UE5.9-Win64.zip` がある場合、対応する `.sha256` と照合してから、UE を閉じて `MDHarbor` フォルダをプロジェクトの `Plugins` に展開します。隠しフォルダの `.agents` と `.claude` も必要です。既存の版は別の場所へ退避し、混ぜないでください。エディタのビルド ID が異なる場合は、以下のソース版をビルドしてください。
+UE のインストール先で `Engine/Binaries/Win64/UnrealEditor.modules` を開き、`BuildId` を確認します。`61469031` なら [`MDHarbor-0.7.1-UE5.9-Win64.zip`](https://github.com/OKKU-Okuda/MDHarbor/releases/download/v0.7.1/MDHarbor-0.7.1-UE5.9-Win64.zip) をダウンロードします。異なる場合は以下のソース版を使います。
+
+ZIP を開く前に [v0.7.1 配布ページの表](https://github.com/OKKU-Okuda/MDHarbor/releases/tag/v0.7.1)から対応する `.sha256` を取得して照合します。UE を閉じ、旧版があれば別の場所へ退避してから、`MDHarbor` フォルダをプロジェクトの `Plugins` に展開します。隠しフォルダの `.agents` と `.claude` も必要です。**MDHarbor** を有効にして再起動し、**ウィンドウ → MDHarbor** を開きます。
 
 ## ソース版を導入する
 
 改名前の版から移行するときはエディタを閉じ、旧プラグインのフォルダを UE の検索対象外へ退避します。プロジェクト記述子で旧版を指定していた場合は参照名を更新し、再ビルドしてください。文書の保存先とその中の隠しフォルダはそのまま残します。[旧形式の Markdown](Docs/ja/Markdown.md) も引き続き読み書きできます。
 
-1. `MDHarbor-0.7.1-source.zip` を展開します。リポジトリを取得した場合は `Plugins/MDHarbor/` を開きます。**直下に `MDHarbor.uplugin` があるフォルダ**を、アイコン、翻訳、スキルの隠しフォルダを含めてプロジェクトの `Plugins/` に配置します。
+1. [`MDHarbor-0.7.1-source.zip`](https://github.com/OKKU-Okuda/MDHarbor/releases/download/v0.7.1/MDHarbor-0.7.1-source.zip) を展開します。リポジトリを取得した場合は `Plugins/MDHarbor/` を開きます。**直下に `MDHarbor.uplugin` があるフォルダ**を、アイコン、翻訳、スキルの隠しフォルダを含めてプロジェクトの `Plugins/` に配置します。
 2. 下の構成になっていることを確認して **MDHarbor** を有効化します。エディタを閉じ、プロジェクトの **Development Editor** ターゲットを Win64 でビルドしてから起動します。
 3. **ウィンドウ → MDHarbor** を選びます。エディタのコンソールで `MDHarbor.Open` を実行しても開けます。
 
