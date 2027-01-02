@@ -56,7 +56,7 @@ function Test-ProjectPath([string] $Name) {
     if ($Name -cmatch '^Source/MDHarborSample(?:Editor|Tests)?/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:h|cpp)$') { return $true }
     if ($Name -cmatch '^Content/Skyloom/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.uasset$') { return $true }
     if ($Name -cmatch '^MDHarborDocs/(?:Workshop|Skyloom|SkyloomEngineering)/(?:Sheets/[\p{L}\p{N}_][\p{L}\p{N}_. -]*\.md|Attachments/(?:[\p{L}\p{N}_][\p{L}\p{N}_. -]*\.png|Counter\.(?:ja|en)\.mp4))$') { return $true }
-    if ($Name -cmatch '^Docs/Showcase/MDHarbor\.(?:en|ja)\.(?:mp4|gif)$') { return $true }
+    if ($Name -ceq 'Docs/Showcase/MDHarbor-agent.en.mp4' -or $Name -cmatch '^Docs/Showcase/MDHarbor\.(?:en|ja)\.(?:mp4|gif)$') { return $true }
     return $Name -cmatch '^Docs/(?:[\p{L}\p{N}_-]+/)*[\p{L}\p{N}_][\p{L}\p{N}_. -]*\.(?:md|png)$'
 }
 
@@ -178,9 +178,9 @@ function Assert-ProjectFile([string] $Name, [byte[]] $Bytes) {
             if ($count -gt 1) { Assert-PortableText ([Text.Encoding]::Unicode.GetString($Bytes, $offset + 1, $count - 1)) }
         }
     } elseif ($Name.EndsWith('.mp4')) {
-        # Include only the two reviewed pairs of silent clips, with distinct size limits.
+        # Apply the silent MP4 checks to the game clips and editor walkthroughs.
         $counter = $Name -cmatch '^MDHarborDocs/Skyloom/Attachments/Counter\.(?:ja|en)\.mp4$'
-        $showcase = $Name -cmatch '^Docs/Showcase/MDHarbor\.(?:ja|en)\.mp4$'
+        $showcase = $Name -ceq 'Docs/Showcase/MDHarbor-agent.en.mp4' -or $Name -cmatch '^Docs/Showcase/MDHarbor\.(?:ja|en)\.mp4$'
         if ((!$counter -and !$showcase) -or $Bytes.Length -lt 1024 -or $Bytes.Length -gt 32MB -or
             ($counter -and $Bytes.Length -gt 16MB)) { throw 'Unexpected clip name or size.' }
         $boxes = @()

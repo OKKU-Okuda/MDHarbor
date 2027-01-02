@@ -4,9 +4,9 @@
 
 [English](README.md) · **[ダウンロード](https://github.com/OKKU-Okuda/MDHarbor/releases)** · [導入ガイド](Plugins/MDHarbor/README_ja.md) · [操作ガイド](Plugins/MDHarbor/Docs/ja/Guide.md) · [変更履歴](Plugins/MDHarbor/CHANGELOG.md)
 
-**MDHarbor は Unreal Engine 5.9 用の Markdown エディタプラグインです。** 仕様書のリンクから Blueprint の関数や C++ のプロパティを開き、コンテンツブラウザでアセットを右クリックすると、そのアセットに言及した行に戻れます。
+**Unreal Engine 5.9 で、ゲームの仕様書と実装を結び付けます。** Markdown の仕様書から Blueprint の関数や UE に公開した C++ プロパティを開けます。コンテンツブラウザでリンク先のアセットを右クリックすると、仕様書の該当行に戻れます。
 
-本文や表は見たまま編集でき、画像はドラッグでサイズを変えられます。**Ctrl+E** で Markdown 原文に切り替えられ、保存したファイルは UE の外でも読めます。Git や Perforce（P4）に接続していれば、シートを開くときに更新の有無を確認します。
+MDHarbor は [MIT ライセンス](LICENSE)で無料公開しています。オフラインでも使えます。関数の変更前に、どの仕様書がその関数を参照しているかを [AI エージェントに調べてもらう](#pulse-review)こともできます。
 
 **23秒のループ GIF** · [本編をダウンロード](https://github.com/OKKU-Okuda/MDHarbor/raw/refs/heads/main/Docs/Showcase/MDHarbor.ja.mp4)（70秒・無音・1080p MP4・20 MB） · [チャプター](Docs/Showcase/README.md)
 
@@ -30,7 +30,23 @@
 2. **Ctrl+S** で保存し、リンクをクリックしてアセットを開きます。
 3. コンテンツブラウザで同じアセットを右クリックし、**MDHarbor → 関連する仕様書を開く** から元のシートと行を選ぶと、リンクを挿入した場所に戻れます。
 
+<a name="pulse-review"></a>
+
+## パルスの射程を変える前に、どの仕様を確認するか
+
+[サンプルの Skyloom Relay](#初回起動) では、花を点灯させるときも敵の突進を止めるときも同じ Blueprint 関数を使います。企画仕様書の日本語版では、次の3つのシートが `BP_Courier.Pulse` を参照しています。
+
+- **個人開発で作業を再開するとき** — [初回プレイの手順](MDHarborDocs/Skyloom/Sheets/Play.ja.md)で「パルス」のリンクを開くと、実装をたどれます。
+- **少人数で調整とテストを分担するとき** — [操作方法](MDHarborDocs/Skyloom/Sheets/Controls.ja.md)と[試遊チェック](MDHarborDocs/Skyloom/Sheets/Playtest.ja.md)を見比べます。射程を変えたら、画面に案内が出る距離と実際に届く距離が一致するかを確認します。
+- **AI エージェントと作業するとき** — [Unreal MCP](Plugins/MDHarbor/Docs/ja/UnrealMcp.md) に接続し、[Codex・Claude Code 用スキル](Plugins/MDHarbor/Docs/ja/Skills.md)で次のように依頼できます。
+
+> FindBacklinks を使って、Skyloom の企画仕様書で BP_Courier.Pulse を参照する日本語シートを探してください。該当行を読み、射程変更時のテストを1つ提案してください。ファイルは変更しないでください。
+
+[MCP の利用例を動画で見る（21秒・英語 MP4）](https://github.com/OKKU-Okuda/MDHarbor/raw/refs/heads/main/Docs/Showcase/MDHarbor-agent.en.mp4)。英語版サンプルに実在するリンクを使い、検索の流れを図解した動画です。
+
 ## ドキュメント
+
+本文や表は見たまま編集でき、画像はドラッグでサイズを変えられます。**Ctrl+E** で Markdown 原文に切り替えられ、保存したファイルは UE の外でも読めます。Git や Perforce（P4）に接続していれば、シートを開くときに更新の有無を確認します。
 
 Markdown の描画・編集・インポート・エクスポートは Unreal Engine の C++ で実装し、本文や表は Slate で描画します。[Mermaid 図のプレビュー](Plugins/MDHarbor/Docs/ja/ThirdParty.md)のみ任意の JavaScript ライブラリを使います。AI アカウントや MCP クライアントがなくてもオフラインで編集できます。
 

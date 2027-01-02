@@ -4,9 +4,9 @@
 
 [日本語](README_ja.md) · **[Releases](https://github.com/OKKU-Okuda/MDHarbor/releases)** · [Installation](Plugins/MDHarbor/README.md) · [Editor guide](Plugins/MDHarbor/Docs/en/Guide.md) · [Changelog](Plugins/MDHarbor/CHANGELOG.md)
 
-**MDHarbor is a Markdown editor plugin for Unreal Engine 5.9.** Follow a link from a design note to a Blueprint function or C++ property. From the Content Browser, right-click an asset to return to the exact line that mentions it.
+**Connect game design docs to Blueprints and C++ in Unreal Engine 5.9.** Follow a link in a Markdown spec to a Blueprint function or reflected C++ property. Right-click a linked asset in the Content Browser to jump back to the exact line.
 
-Edit text and tables in place, resize images by dragging, or switch to Markdown source with **Ctrl+E**. Your files stay readable outside Unreal. With Git or Perforce connected, MDHarbor checks for updates when you open a sheet.
+MDHarbor is a free, [MIT-licensed](LICENSE) editor plugin. Work offline or [ask an AI agent](#pulse-review) which specs link to a function before you change it.
 
 **23-second GIF loop** · [Download the full demo](https://github.com/OKKU-Okuda/MDHarbor/raw/refs/heads/main/Docs/Showcase/MDHarbor.en.mp4) (70s, silent, 1080p MP4, 21 MB) · [Chapters](Docs/Showcase/README.md)
 
@@ -30,7 +30,23 @@ For an existing project, close Unreal Editor and move any previous plugin copy a
 2. Press **Ctrl+S** to save, then click the link to open the asset.
 3. In the Content Browser, right-click the same asset and choose **MDHarbor → Open related document**. Select the original sheet and line to return to the link.
 
+<a name="pulse-review"></a>
+
+## Which specs should I check before changing Pulse?
+
+In the [Skyloom Relay sample](#open-the-project), one Blueprint function activates flowers and interrupts sentries. Three English sheets in the design document link to `BP_Courier.Pulse` for different reasons.
+
+- **Working solo** — Open the [first delivery](MDHarborDocs/Skyloom/Sheets/Play.en.md) and follow the pulse link to pick up where you left off.
+- **On a small team** — Compare the [controls](MDHarborDocs/Skyloom/Sheets/Controls.en.md) with the [playtest checklist](MDHarborDocs/Skyloom/Sheets/Playtest.en.md). If you change the range, check whether the on-screen prompt still appears at the right distance.
+- **With an AI agent** — Connect [Unreal MCP](Plugins/MDHarbor/Docs/en/UnrealMcp.md) and try the prompt below with the [Codex or Claude Code skills](Plugins/MDHarbor/Docs/en/Skills.md).
+
+> Use FindBacklinks to find English sheets in the Skyloom design document that link to BP_Courier.Pulse. Read the matching lines and suggest one playtest for a range change. Leave all files unchanged.
+
+[Download the illustrated MCP example (21s, MP4)](https://github.com/OKKU-Okuda/MDHarbor/raw/refs/heads/main/Docs/Showcase/MDHarbor-agent.en.mp4) · This walkthrough uses real links from the sample to illustrate the query and results.
+
 ## Documentation
+
+Edit text and tables in place, resize images by dragging, or switch to Markdown source with **Ctrl+E**. Your files stay readable outside Unreal. With Git or Perforce connected, MDHarbor checks for updates when you open a sheet.
 
 Markdown rendering, editing, import and export run locally in Unreal Engine C++. Slate draws text and tables. Only [Mermaid diagram previews](Plugins/MDHarbor/Docs/en/ThirdParty.md) use an optional JavaScript library. Editing works offline without an AI account or MCP client.
 
