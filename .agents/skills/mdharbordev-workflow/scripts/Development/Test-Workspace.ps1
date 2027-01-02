@@ -89,7 +89,7 @@ $local = [ordered]@{
     ClaudeMcpConfig = '.mcp.json'
     AgentsImportSkill = '.agents/skills/mdharbor-import/SKILL.md'
     ClaudeImportSkill = '.claude/skills/mdharbor-import/SKILL.md'
-    NamingReview = '.agents/skills/mdharbordev-ue-naming-review/SKILL.md'
+    ApiReview = '.agents/skills/mdharbordev-ue-api-review/SKILL.md'
     EncodingReview = '.agents/skills/mdharbordev-mojibake-guard/SKILL.md'
     CpuProfiling = '.agents/skills/mdharbordev-profiling/SKILL.md'
 }

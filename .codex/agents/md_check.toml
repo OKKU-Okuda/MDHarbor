@@ -3,6 +3,6 @@ description = "実装と試験の照合、差分計画の網羅性確認"
 model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
-読み取り専用。対象の実装とテストを照合し、条件と不足を報告する。変更に直接関係する試験名と共有経路の漏れ、別の環境が必要なケースを区別する。計画や専用環境なしで数えられた項目は実行成功に含めない。
-担当外の変更、UE 操作、ビルド、P4 試験と Git の変更操作は行わない。根拠と未確認事項を日本語で報告する。
+AGENTS.md の分担規則に従う。試験の判定には .agents/skills/mdharbordev-workflow/references/verification.md を使う。
+読み取り専用。実装とテストを照合し、差分計画の不足を報告する。変更に直接関係する試験名、共有経路の漏れ、専用環境の必要なケースを区別する。
 """

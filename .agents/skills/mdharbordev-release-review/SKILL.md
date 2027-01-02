@@ -5,12 +5,18 @@ description: MDHarbor の配布準備とスキル更新をプロのリリース�
 
 # 公開する範囲を先に分ける
 
-[配布方針](../../../Docs/Distribution-ja.md) と `MDHarbor.uplugin`、`Config/FilterPlugin.ini`、ルートの `.gitignore` と `.gitattributes` を照合する。Git 履歴、プラグイン単体のソース、サンプル同梱のソース、ビルド済みプラグインは公開範囲が異なる。ローカル生成と確認だけで完結できる手順を選ぶ。push、タグ、外部へのアップロードは個別の明示依頼がある場合だけ行う。
+[配布方針](../../../Docs/Distribution-ja.md) と `MDHarbor.uplugin`、`Config/FilterPlugin.ini`、ルートの `.gitignore` と `.gitattributes` を照合する。Git 履歴、プラグイン単体のソース、サンプル同梱のソース、ビルド済みプラグインは公開範囲が異なる。ローカル生成と確認だけで完結できる手順を選ぶ。公開の権限は [作業ルール](../../../AGENTS.md#作業の開始と保護) に従う。
 
 ## スキルを更新する場合
 
-1. 利用者向けの `mdharbor-*` はプラグインの `.agents/skills` と `.claude/skills` が原本。ルートにも同じ相対パスで置く。開発用の `mdharbordev-*` はルートの `.agents/skills` だけに置く。
-2. 下の検査でフォルダ名と呼び出し名の一致、配布対象、ルートのコピー、UTF-8、SHA-256 を確認する。差分があれば手元の編集を保護し、内容を先にレビューする。出力されたハッシュを無条件で登録しない。
+1. 編集元は `Plugins/MDHarbor/.agents/skills/`。ルートの Codex 用コピーと、プラグイン・ルートの Claude 用本文は同期で更新する。開発用 `mdharbordev-*` と利用者の導入先は対象外。
+2. 開発ツリーのルートで次のプレビューを実行する。原本の差分と更新先を確認し、反映する場合だけ同じコマンドに `-Apply` を付ける。編集済み・欠損・未追跡の宛先などで停止したら手元の変更を保護して差分を調べる。新しいファイルは配布一覧と全配置を別途レビューする。
+
+```powershell
+& './.agents/skills/mdharbordev-release-review/scripts/Sync-SkillCopies.ps1'
+```
+
+反映後は次の検査で配布対象、フォルダ名と呼び出し名、コピー、UTF-8、SHA-256 を照合する。出力を無条件で登録しない。
 
 ```powershell
 & './.agents/skills/mdharbordev-release-review/scripts/Get-SkillFingerprints.ps1' |
@@ -28,7 +34,7 @@ description: MDHarbor の配布準備とスキル更新をプロのリリース�
 
 ## 配布前の敵対的チェック
 
-- 日常の差分検証と公開前の検証を分ける。公開前は [検証手順](../../../Docs/Verification-ja.md) の日英 Full、専用 Git・P4、対象の MCP・配布物検査を同じソースで実施する。既に同じ条件で通した検査は使い回し、変更が入った箇所は再確認する。記録はテキストにまとめ、新しい検証フォルダを公開候補に残さない。
+- [公開前の検証](../mdharbordev-workflow/references/verification.md) は同じ候補のクリーンなツリーで行う。新しい仕様書やアセットを追加したら `SamplePayload.txt` を見直す。既に同じ条件で通した検査は使い回し、変更が入った箇所は再確認する。記録はテキストにまとめ、新しい検証フォルダを公開候補に残さない。
 - [GitHub 運用](../mdharbordev-github/SKILL.md) に沿って公開 main、PR、必須チェックと配布タグの指すコミットを確認する。
 - ZIP を作る前に、公開候補の完全なチェックアウトで `& './.agents/skills/mdharbordev-workflow/scripts/Tests/Distribution/Test-ReleaseArchives.ps1' -TreeOnly` を実行する。別の作業ツリーは `-RepositoryRoot` で指定できる。表示されたコミット ID と版を記録する。検査対象はそのコミットのファイル名と主要なテキスト形式で、未コミットの変更・以前の履歴・画像や音声の内容は別途確認する。
 - `git ls-tree -r --name-only HEAD` で公開予定の一覧を点検する。配布 ZIP から除外したファイルも、タグが指すコミットには残り得る。ブランチやタグを一括で送信しない。

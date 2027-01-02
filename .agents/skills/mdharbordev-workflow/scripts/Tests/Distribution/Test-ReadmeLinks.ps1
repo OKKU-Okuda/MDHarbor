@@ -9,11 +9,14 @@
 .PARAMETER SampleArchivePath
     Also read the sample ZIP without extracting it. When omitted, use the current ZIP under
     Packages if available. The checkout always uses the reviewed payload list and standard files.
+.PARAMETER DevelopmentDocuments
+    Return verified local links for development rules outside the sample ZIP.
 #>
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName='Distribution')]
 param(
     [string] $RepositoryRoot,
-    [string] $SampleArchivePath
+    [Parameter(ParameterSetName='Distribution')] [string] $SampleArchivePath,
+    [Parameter(Mandatory,ParameterSetName='Development')] [string[]] $DevelopmentDocuments
 )
 
 Set-StrictMode -Version Latest
@@ -173,7 +176,7 @@ function Assert-ReadmeTarget([string] $Destination, [string] $Document, [string]
         if ((Get-ReadmePathType $target) -ceq 'Missing') {
             throw "Missing checkout link target or incorrect case at ${Location}: $target"
         }
-        if (!$target.StartsWith($plugin, [StringComparison]::Ordinal) -and
+        if (!$DevelopmentDocuments -and !$target.StartsWith($plugin, [StringComparison]::Ordinal) -and
             !$sampleFiles.Contains($target) -and !$sampleDirectories.Contains($target)) {
             throw "Link target is absent from the reviewed sample payload at ${Location}: $target"
         }
@@ -185,6 +188,8 @@ function Assert-ReadmeTarget([string] $Destination, [string] $Document, [string]
             throw "Missing Markdown anchor at ${Location}: $target#$anchor"
         }
     }
+
+    if ($DevelopmentDocuments) { [pscustomobject]@{ document = $Document; target = $target } }
 }
 
 function Test-ReadmeDocument([string] $Document, [bool] $InArchive) {
@@ -231,6 +236,24 @@ function Test-ReadmeDocument([string] $Document, [bool] $InArchive) {
     }
 
     return $checked
+}
+
+if ($DevelopmentDocuments) {
+    foreach ($document in $DevelopmentDocuments) {
+        if ($document -cnotmatch '^(?:[\w.-]+/)*[\w.-]+\.md$' -or $document.Split('/') -contains '..') {
+            throw "Invalid development document path: $document"
+        }
+        $number = 0
+        foreach ($line in (Get-ReadmeLines (Read-ReadmeDocument $document $false))) {
+            $number++
+            foreach ($link in (Get-ReadmeLinks $line)) {
+                if ($link.destination -notmatch '^(?:[a-z][a-z0-9+.-]*:|//)') {
+                    Assert-ReadmeTarget $link.destination $document "${document}:$number" $false
+                }
+            }
+        }
+    }
+    return
 }
 
 $version = (Read-ReadmeDocument "${plugin}MDHarbor.uplugin" $false | ConvertFrom-Json).VersionName

@@ -301,6 +301,30 @@ try {
             "A GitHub-only edit scheduled an unrelated package or UE check: $path"
     }
 
+    $rulesCheck = "$scripts/Tests/Workflows/Test-DevelopmentRules.ps1"
+    $copiesCheck = "$scripts/Tests/Workflows/Test-SkillCopies.ps1"
+    $releaseScripts = '.agents/skills/mdharbordev-release-review/scripts'
+    $rulePaths = @('AGENTS.md', 'CLAUDE.md', 'Docs/CodingStandards.md', 'Docs/Verification-ja.md',
+        '.codex/agents/md_worker.toml', '.codex/config.example.toml', '.agents/skills/mdharbordev-workflow/references/editor.md',
+        '.agents/skills/mdharbordev-github/SKILL.md', '.agents/skills/mdharbordev-perforce/SKILL.md', $rulesCheck)
+    $copyPaths = @("$releaseScripts/Sync-SkillCopies.ps1", "$releaseScripts/SkillCopies.ps1",
+        "$releaseScripts/Get-SkillFingerprints.ps1", $copiesCheck)
+
+    foreach ($path in $rulePaths + $copyPaths) {
+        $focused = if ($path -cin $rulePaths) { $rulesCheck } else { $copiesCheck }
+        $toolPlan = & $runner -Changed -PlanOnly -ChangedPaths $path
+        Assert-ImpactCheck (!$toolPlan.processes -and !$toolPlan.impact.fallback -and
+            @($toolPlan.impact.checks -clike "$focused*").Count -eq 1) "Missing focused workflow check for $path."
+        if ($path -cin $copyPaths) {
+            Assert-ImpactCheck (@($toolPlan.impact.checks -clike "$releaseScripts/Get-SkillFingerprints.ps1*").Count -eq 1) "Missing or repeated fingerprint check for $path."
+        }
+    }
+
+    $combinedTools = & $runner -Changed -PlanOnly -ChangedPaths ($rulePaths + $copyPaths)
+    foreach ($focused in $rulesCheck, $copiesCheck, "$releaseScripts/Get-SkillFingerprints.ps1", "$github/Test-GitHubWorkflow.ps1") {
+        Assert-ImpactCheck (@($combinedTools.impact.checks -clike "$focused*").Count -eq 1) "Missing or repeated check for $focused."
+    }
+
     $mixed = & $runner -Changed -PlanOnly -ChangedPaths $gameplayPath,$storagePath -Repeat 2
     $union = @(($game.expected + $storage.expected) | Sort-Object -Unique)
     Assert-ImpactCheck (($mixed.expected -join "`n") -ceq ($union -join "`n") -and !$mixed.nullRhi -and
@@ -347,6 +371,38 @@ try {
     $depotTest = & $runner -Changed -PlanOnly -ChangedPaths "$pluginTestRoot/Workspace/MDHarborPerforceOpenSheetTests.cpp"
     Assert-ImpactCheck ($depotTest.processes -eq 0 -and ($depotTest.impact.checks -join ' ') -match 'Test-MDHarborPerforce\.ps1 -Suite Full') `
         'The live provider fixture edit omitted the isolated verification or scheduled ordinary UE automation.'
+
+    $privateRoot = 'Plugins/MDHarbor/Source/MDHarbor/Private'
+    $windowRevision = "$privateRoot/UI/Window/Revision"
+    $storageRevision = "$privateRoot/Storage/Revision"
+    $fetchPaths = @("$windowRevision/SMDHarborWindowSync.cpp", "$windowRevision/SMDHarborWindowUpdateActions.cpp",
+        "$windowRevision/SMDHarborWindowCheckOnOpen.cpp", "$windowRevision/MDHarborSheetSync.h",
+        "$storageRevision/MDHarborPerforceSync.h", "$storageRevision/MDHarborProviderStatus.h",
+        "$storageRevision/MDHarborServiceRevision.cpp", "$storageRevision/MDHarborFileReservation.cpp",
+        "$storageRevision/MDHarborFileReservation.h")
+    $quickPaths = @("$privateRoot/Storage/SourceControl/MDHarborIgnoreRules.cpp",
+        "$windowRevision/SMDHarborWindowProbe.cpp", 'MDHarborDocs/p4ignore.txt')
+
+    foreach ($path in $fetchPaths + $quickPaths) {
+        $suite = if ($path -cin $fetchPaths) { 'Full' } else { 'Quick' }
+        $providerPlan = & $runner -Changed -PlanOnly -ChangedPaths $path
+        $providerChecks = @($providerPlan.impact.checks -clike "$depotPath*")
+
+        Assert-ImpactCheck ($providerChecks.Count -eq 1 -and $providerChecks[0] -clike "$depotPath -Suite $suite*" -and
+            !@($providerPlan.expected -clike 'MDHarborPerforce.*').Count) "Incorrect isolated Perforce selection for $path."
+        if ($path.EndsWith('.h')) {
+            Assert-ImpactCheck ($providerPlan.impact.fallback -and $providerPlan.play -and
+                ($providerPlan.expected -join ',') -ceq ($all.expected -join ',')) "Header fallback narrowed for $path."
+        } elseif ($path.EndsWith('.cpp')) {
+            Assert-ImpactCheck (!$providerPlan.impact.fallback -and 'MDHarbor.Workspace.Updates.SingleFilePolicy' -cin $providerPlan.expected) "Lost targeted coverage for $path."
+        }
+    }
+
+    $combinedProvider = & $runner -Changed -PlanOnly -ChangedPaths ($fetchPaths + $quickPaths)
+    Assert-ImpactCheck (@($combinedProvider.impact.checks -clike "$depotPath*").Count -eq 1 -and
+        @($combinedProvider.impact.checks -clike "$depotPath -Suite Full*").Count -eq 1 -and
+        @($combinedProvider.impact.checks -clike "$scripts/Tests/SourceControl/Test-SourceControl.ps1*").Count -eq 1) `
+        'Combined fetch and ignore changes must keep the source control check and only one isolated Full suite.'
 
     $harness = & $runner -Changed -PlanOnly -ChangedPaths $depotPath,"$scripts/Verification/Test-MDHarborReviewWorkflow.ps1",'.gitignore'
     $followUps = $harness.impact.checks -join ' '

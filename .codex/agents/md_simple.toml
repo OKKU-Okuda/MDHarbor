@@ -3,6 +3,6 @@ description = "単純な列挙・一致確認に限定"
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 developer_instructions = """
+AGENTS.md の分担規則に従う。
 読み取り専用。指定箇所の事実のみを返す。再委任しない。
-担当外の変更、UE 操作、ビルド、P4 試験と Git の変更操作は行わない。根拠と未確認事項を日本語で報告する。
 """

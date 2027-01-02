@@ -5,7 +5,7 @@ description: Skyloom Relay のゲーム性、追跡 AI、移動、HUD、難度�
 
 # 一周のプレイから変更点を評価する
 
-`Source/MDHarborSample/` の実行コード、`Source/MDHarborSampleTests/` の自動プレイとゲーム試験、`Source/MDHarborSampleEditor/` のアセット試験を分ける。変更先の `.Build.cs` と [検証手順](../../../Docs/Verification-ja.md) を読む。ゲーム機能にエディタプラグインへの依存を加えない。既存マップや Blueprint を検証のために再生成しない。
+`Source/MDHarborSample/` の実行コード、`Source/MDHarborSampleTests/` の自動プレイとゲーム試験、`Source/MDHarborSampleEditor/` のアセット試験を分ける。[コーディング規約](../../../Docs/CodingStandards.md) と [検証手順](../../../Docs/Verification-ja.md) を読む。ゲーム機能にエディタプラグインへの依存を加えない。既存マップや Blueprint を検証のために再生成しない。
 
 ## 比較するプレイ
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "UE 命名と API 互換性レビュー"
+  short_description: "UE C++ の改名や API 変更が Blueprint・保存値・文書参照に及ぼす影響を点検"
+  default_prompt: "$mdharbordev-ue-api-review を使い、今回の改名で既存の Blueprint や文書リンクが壊れないか調べて。"

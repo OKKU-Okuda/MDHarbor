@@ -1,4 +1,0 @@
-interface:
-  display_name: "UE 命名とAPIレビュー"
-  short_description: "Epicの命名規約と既存アセットの互換性、継承契約を点検する"
-  default_prompt: "$mdharbordev-ue-naming-review を使い、変更したモジュールの命名とアセットへの影響を調べて。"

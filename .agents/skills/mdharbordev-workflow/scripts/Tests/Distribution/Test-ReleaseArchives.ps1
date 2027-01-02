@@ -99,14 +99,16 @@ function Get-PublicLibrarySettings {
 # still public if the tagged Git tree contains it. Never read or echo the note.
 function Assert-ReviewedSamplePaths([string[]] $Entries) {
     $reviewed = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    $settings = @(Get-PublicLibrarySettings)
+    # This guide links to development-only skills. Publish it in Git and keep it out of the sample ZIP.
+    $developmentGuide = 'Docs/CodingStandards.md'
+    $allowedOutsidePayload = @(Get-PublicLibrarySettings) + $developmentGuide
     foreach ($entry in $Entries) {
         if (($entry -cnotmatch '^Content/Skyloom/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.uasset$' -and
              $entry -cnotmatch '^Content/Skyloom/Maps/L_SkyloomRelay\.umap$' -and
              $entry -cnotmatch '^MDHarborDocs/(?:Skyloom|SkyloomEngineering|Workshop)/(?:spec\.json|Sheets/[\p{L}\p{N}_][\p{L}\p{N}_. -]*\.md|Attachments/(?:[\p{L}\p{N}_][\p{L}\p{N}_. -]*\.png|Counter\.(?:ja|en)\.mp4))$' -and
              $entry -cnotmatch '^Docs/(?:[\p{L}\p{N}_-]+/)*[\p{L}\p{N}_][\p{L}\p{N}_. -]*\.(?:md|png)$' -and
              $entry -cnotmatch '^Docs/Showcase/MDHarbor\.(?:ja|en)\.(?:gif|mp4)$') -or
-            !$tree.ContainsKey($entry) -or !$reviewed.Add($entry)) {
+            $entry -ceq $developmentGuide -or !$tree.ContainsKey($entry) -or !$reviewed.Add($entry)) {
             throw 'Invalid, missing or duplicate entry in the reviewed sample payload.'
         }
     }
@@ -117,7 +119,7 @@ function Assert-ReviewedSamplePaths([string[]] $Entries) {
     # some Unicode format characters even in a case-sensitive comparison.
     foreach ($path in $tree.Keys) {
         if ($path -match '^(?:MDHarborDocs|Docs|Content/Skyloom)/' -and
-            !$reviewed.Contains($path) -and [Array]::IndexOf($settings, $path) -lt 0) {
+            !$reviewed.Contains($path) -and [Array]::IndexOf($allowedOutsidePayload, $path) -lt 0) {
             throw 'Unreviewed document, attachment or sample asset in the public Git tree.'
         }
     }
