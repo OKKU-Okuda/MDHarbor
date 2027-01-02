@@ -8,6 +8,7 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Modules/ModuleManager.h"
+#include "Support/MDHarborTestControls.h"
 #include "Support/MDHarborTestStorage.h"
 #include "UI/Editor/SMDHarborMarkdownEditor.h"
 #include "UI/Preferences/SMDHarborPreferences.h"
@@ -96,23 +97,7 @@ bool FMDHarborMermaidFallbackTest::RunTest(const FString& Parameters)
 		.OnMarkdownChanged(FOnMDHarborMarkdownChanged::CreateLambda([&](const FString&) { ++Changes; }));
 	const auto Find = [&](FName Tag)
 	{
-		const auto Visit = [&](auto& Self, const TSharedRef<SWidget>& Widget) -> TSharedPtr<SWidget>
-		{
-			if (Widget->GetTag() == Tag)
-			{
-				return Widget;
-			}
-			FChildren* Children = Widget->GetChildren();
-			for (int32 Index = 0; Children && Index < Children->Num(); ++Index)
-			{
-				if (TSharedPtr<SWidget> Child = Self(Self, Children->GetChildAt(Index)))
-				{
-					return Child;
-				}
-			}
-			return {};
-		};
-		return Visit(Visit, Editor);
+		return MDHarborTestControls::FindControl<SWidget>(Editor, Tag, NAME_None);
 	};
 
 	const FString Original = TEXT("~~~mmd\nflowchart LR\n A --> B\n~~~");
@@ -121,7 +106,8 @@ bool FMDHarborMermaidFallbackTest::RunTest(const FString& Parameters)
 	if (const TSharedPtr<SWidget> Offer = Find(TEXT("MDHarbor.MermaidOffer")))
 	{
 		// The inline status must be readable without hovering, including while the first local check is pending.
-		const TSharedPtr<STextBlock> Label = StaticCastSharedPtr<STextBlock>(Find(TEXT("MDHarbor.MermaidStatus")));
+		const TSharedPtr<STextBlock> Label = MDHarborTestControls::FindControl<STextBlock>(
+			Editor, TEXT("MDHarbor.MermaidStatus"), TEXT("STextBlock"));
 		const TSharedPtr<FMDHarborPreviewMetadata> Metadata = Offer->GetMetaData<FMDHarborPreviewMetadata>();
 		FMDHarborPreviewStatus Status;
 		TestTrue(TEXT("Visible and inspectable setup diagnostics agree"), Label && Metadata && Metadata->Inspect(Status)
@@ -133,7 +119,7 @@ bool FMDHarborMermaidFallbackTest::RunTest(const FString& Parameters)
 			++SettingsOpened;
 			return FReply::Handled();
 		})));
-		const TSharedPtr<SButton> Manage = StaticCastSharedPtr<SButton>(Find(TEXT("MDHarbor.ManageMermaid")));
+		const TSharedPtr<SButton> Manage = MDHarborTestControls::FindButton(Editor, TEXT("MDHarbor.ManageMermaid"));
 		if (!TestTrue(TEXT("The offer exposes one extension settings action"), Manage.IsValid()))
 		{
 			return false;

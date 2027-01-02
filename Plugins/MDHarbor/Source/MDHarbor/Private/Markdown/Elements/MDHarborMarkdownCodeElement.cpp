@@ -85,9 +85,9 @@ namespace MDHarborMarkdownElements
 		const FSlateFontInfo CodeFont = FCoreStyle::GetDefaultFontStyle(TEXT("Mono"), Editor.bMinimumMode ? 10 : 11);
 		const MDHarborMarkdownEditor::FMDHarborCodeBlockTypeRegistry& Registry = MDHarborMarkdownEditor::FMDHarborCodeBlockTypeRegistry::Get();
 		const MDHarborMarkdownEditor::FMDHarborCodeBlockPalette Palette = Registry.GetPalette();
-		const TSharedRef<const MDHarborMarkdownEditor::IMDHarborCodeBlockType> CodeBlockType = Registry.ResolveType(Block.LinkTarget);
-		const FString LanguageId = Registry.ExtractLanguageId(Block.LinkTarget);
 		const FCodeFenceParts FenceParts = ParseCodeFenceInfo(Block.LinkTarget);
+		const FString& LanguageId = FenceParts.LanguageId;
+		const TSharedRef<const MDHarborMarkdownEditor::IMDHarborCodeBlockType> CodeBlockType = Registry.ResolveLanguageId(LanguageId);
 		// Translate category names, but keep authored aliases such as bash, HLSL and unknown fence tokens visible.
 		const bool bCategory = LanguageId == TEXT("text") || LanguageId == TEXT("shell") || LanguageId == TEXT("shader");
 		const FText LanguageLabel = LanguageId.IsEmpty() ? LOCTEXT("CodeLanguageTextFallback", "text")

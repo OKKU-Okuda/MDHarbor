@@ -89,9 +89,6 @@ public:
 	/** Append shared commands such as copy and delete. */
 	void GetCommonContextActions(const FMDHarborMarkdownBlock& Block, TArray<FMDHarborMarkdownElementActionDefinition>& OutActions) const;
 
-	/** Collect element-specific and common commands in menu order. */
-	virtual void GetContextActions(const FMDHarborMarkdownBlock& Block, TArray<FMDHarborMarkdownElementActionDefinition>& OutActions) const;
-
 	/** Return whether the inline formatting toolbar applies to this block. */
 	virtual bool SupportsInlineStyle(const FMDHarborMarkdownBlock& Block) const;
 

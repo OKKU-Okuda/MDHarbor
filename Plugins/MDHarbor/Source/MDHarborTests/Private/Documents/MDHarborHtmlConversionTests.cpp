@@ -46,6 +46,40 @@ bool FMDHarborInlineHtmlRoundTripTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+/** Honor legacy align attributes before falling back to inline CSS. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMDHarborHtmlTableAlignmentTest, "MDHarbor.Markdown.HtmlTableAlignment",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+/** Compare HTML tables and legacy pipe table wrappers when both sources or only CSS are present. */
+bool FMDHarborHtmlTableAlignmentTest::RunTest(const FString& Parameters)
+{
+	const FString Markdown = TEXT("<table align='right' style='margin-left:auto;margin-right:auto'>")
+		TEXT("<tr><td align='left' style='text-align:right'>A</td><td style='text-align:center'>B</td></tr></table>\n\n")
+		TEXT("<table style='margin-left:auto;margin-right:auto'><tr><td>C</td></tr></table>\n\n")
+		TEXT("| Heading |\n| --- |\n| <div align='right' style='text-align:left'>D</div> |");
+	TArray<FMDHarborMarkdownBlock> Blocks;
+	FMDHarborMarkdown::Parse(Markdown, Blocks);
+	if (!TestTrue(TEXT("Parse both HTML tables and the legacy pipe table"), Blocks.Num() == 3
+		&& Blocks[0].Type == EMDHarborMarkdownBlockType::Table && Blocks[1].Type == EMDHarborMarkdownBlockType::Table
+		&& Blocks[2].Type == EMDHarborMarkdownBlockType::Table
+		&& Blocks[0].TableModel.Rows.Num() == 1 && Blocks[0].TableModel.Rows[0].Cells.Num() == 2
+		&& Blocks[1].TableModel.Rows.Num() == 1 && Blocks[1].TableModel.Rows[0].Cells.Num() == 1))
+	{
+		return false;
+	}
+
+	const FMDHarborMarkdownTableModel& First = Blocks[0].TableModel;
+	TestEqual(TEXT("Table align overrides CSS margins"), First.Alignment, FString(TEXT("right")));
+	TestEqual(TEXT("Cell align overrides CSS text-align"), First.Rows[0].Cells[0].Alignment, FString(TEXT("left")));
+	TestEqual(TEXT("CSS still aligns a cell without an align attribute"), First.Rows[0].Cells[1].Alignment, FString(TEXT("center")));
+	TestEqual(TEXT("CSS margins still align a table without an align attribute"), Blocks[1].TableModel.Alignment, FString(TEXT("center")));
+	TestTrue(TEXT("A cell with no alignment stays unspecified"), Blocks[1].TableModel.Rows[0].Cells[0].Alignment.IsEmpty());
+	const TArray<TArray<FString>>& LegacyAlignments = Blocks[2].TableCellAlignments;
+	TestTrue(TEXT("A legacy pipe table wrapper also prefers align over CSS"), LegacyAlignments.IsValidIndex(1)
+		&& LegacyAlignments[1].IsValidIndex(0) && LegacyAlignments[1][0] == TEXT("right"));
+	return true;
+}
+
 /** Metadata-like text inside a caption must not control attachment identity or layout. */
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMDHarborQuotedMediaAttributeTest, "MDHarbor.Markdown.QuotedMediaAttributes",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

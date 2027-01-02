@@ -221,30 +221,8 @@ TSharedRef<SWidget> SMDHarborWindow::BuildTagEditor()
 			SNew(SMDHarborComboButton).Icon(EMDHarborIcon::Tag)
 			.Visibility_Lambda([this]() { return bIsEditing ? EVisibility::Visible : EVisibility::Collapsed; })
 			.ToolTipText(LOCTEXT("SpecTagPickerTooltip", "Add existing tag"))
-			.OnGetMenuContent(this, &SMDHarborWindow::BuildSpecTagMenu)
+			.OnGetMenuContent(this, &SMDHarborWindow::BuildTagSuggestionMenu, ETagDestination::Document)
 		];
-}
-
-/** Read current tags on demand to reflect changes made outside this document. */
-TSharedRef<SWidget> SMDHarborWindow::BuildSpecTagMenu()
-{
-	FMDHarborMenu Menu;
-	TArray<FString> Tags;
-	if (Service)
-	{
-		Service->CollectAllTags(Tags);
-	}
-	if (Tags.IsEmpty())
-	{
-		Menu.AddWidget(SNew(STextBlock).Text(LOCTEXT("NoSpecTagCandidates", "No existing tags"))
-			.Font(MDHarborStyle::Font(10)).ColorAndOpacity(MDHarborStyle::Muted).Margin(FMargin(8.f, 6.f)));
-	}
-	for (const FString& TagValue : Tags)
-	{
-		Menu.Add(EMDHarborIcon::Tag, FText::FromString(TagValue), FText(),
-			FUIAction(FExecuteAction::CreateSPLambda(this, [this, TagValue]() { AddSpecTag(TagValue); })));
-	}
-	return Menu.MakeWidget();
 }
 
 /** Preserve the canonical status ID while displaying the selected localized label. */

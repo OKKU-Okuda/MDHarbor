@@ -69,14 +69,7 @@ bool FMDHarborService::LoadSpecFromFile(const FString& SpecJsonPath, FMDHarborSp
 	}
 
 	OutSpec = FMDHarborSpec();
-	OutSpec.Id = MDHarborJson::GetStringField(Object, TEXT("id"));
-	OutSpec.Title = MDHarborJson::GetStringField(Object, TEXT("title"));
-	OutSpec.FolderPath = MDHarborJson::GetStringField(Object, TEXT("folderPath"));
-	OutSpec.Status = MDHarborJson::GetStringField(Object, TEXT("status"), TEXT("Draft"));
-	OutSpec.Owner = MDHarborJson::GetStringField(Object, TEXT("owner"));
-	OutSpec.Tags = MDHarborJson::JsonToStringArray(Object, TEXT("tags"));
-	OutSpec.UpdatedAt = MDHarborJson::GetStringField(Object, TEXT("updatedAt"));
-	OutSpec.Order = MDHarborJson::GetIntField(Object, TEXT("order"));
+	MDHarborJson::ReadSummaryFields(Object, OutSpec);
 	OutSpec.LinkedSpecs = MDHarborJson::JsonToStringArray(Object, TEXT("linkedSpecs"));
 	OutSpec.Attachments = MDHarborJson::JsonToStringArray(Object, TEXT("attachments"));
 	if (OutSpec.Title.IsEmpty())
@@ -164,14 +157,7 @@ bool FMDHarborService::SaveSpecToFile(const FMDHarborSpec& Spec, const FString& 
 		}
 		return Updated;
 	};
-	Object->SetStringField(TEXT("id"), Spec.Id);
-	Object->SetStringField(TEXT("title"), Spec.Title);
-	Object->SetStringField(TEXT("folderPath"), Spec.FolderPath);
-	Object->SetStringField(TEXT("status"), Spec.Status);
-	Object->SetStringField(TEXT("owner"), Spec.Owner);
-	Object->SetArrayField(TEXT("tags"), MDHarborJson::StringArrayToJson(Spec.Tags));
-	Object->SetStringField(TEXT("updatedAt"), Spec.UpdatedAt);
-	Object->SetNumberField(TEXT("order"), Spec.Order);
+	MDHarborJson::WriteSummaryFields(*Object, Spec);
 	Object->SetArrayField(TEXT("linkedSpecs"), MDHarborJson::StringArrayToJson(Spec.LinkedSpecs));
 	Object->SetArrayField(TEXT("attachments"), MDHarborJson::StringArrayToJson(Spec.Attachments));
 

@@ -32,8 +32,8 @@ namespace MDHarborMarkdown
 	FString ReadTableCell(const FString& Line, const FIntPoint& Range, TArray<int32>* SourceOffsets = nullptr);
 	/** Map separator colons to one alignment per visible column. */
 	TArray<FString> ParseTableColumnAlignments(const FString& SeparatorLine, int32 ColumnCount);
-	/** Extract a legacy alignment override from cell styles. */
-	FString ExtractTableCellAlignmentFromStyle(const FString& StyleText);
+	/** Prefer the align attribute over the legacy style override, leaving unspecified cells empty. */
+	FString ExtractHtmlTableCellAlignment(const FString& TagText);
 	/** Move alignment markup from cell text to per-cell overrides. */
 	void ExtractTableCellAlignments(FMDHarborMarkdownBlock& Block);
 	/** Read a mdharbor-table comment while retaining unknown metadata. */

@@ -176,6 +176,18 @@ void SMDHarborWindow::HandleImageFilesDropped(const TArray<FString>& ImageFiles,
 /** Dispatch document, sheet, asset, web and file links to the matching open action. */
 void SMDHarborWindow::OpenMarkdownLinkTarget(const FString& Target)
 {
+	FollowMarkdownLink(Target, false);
+}
+
+/** Reveal asset and file locations while preserving normal page and web navigation. */
+void SMDHarborWindow::BrowseMarkdownLinkTarget(const FString& Target)
+{
+	FollowMarkdownLink(Target, true);
+}
+
+/** Share link resolution while distinguishing open and reveal actions for local targets. */
+void SMDHarborWindow::FollowMarkdownLink(const FString& Target, bool bBrowse)
+{
 	if (!Service.IsValid())
 	{
 		return;
@@ -185,9 +197,13 @@ void SMDHarborWindow::OpenMarkdownLinkTarget(const FString& Target)
 	if (MDHarborWindowPrivate::TryStripScheme(Target, TEXT("ueasset:"), Payload))
 	{
 		const TOptional<FMDHarborReference> Reference = FMDHarborReference::Parse(Payload);
-		if (Reference && (Reference->IsNative() || Reference->Kind != EMDHarborReferenceKind::Object))
+		if (Reference && (Reference->IsNative() || (!bBrowse && Reference->Kind != EMDHarborReferenceKind::Object)))
 		{
 			ShowReferenceDetails(*Reference);
+		}
+		else if (bBrowse)
+		{
+			BrowseAsset(Reference ? Reference->Path : Payload);
 		}
 		else
 		{
@@ -219,61 +235,18 @@ void SMDHarborWindow::OpenMarkdownLinkTarget(const FString& Target)
 
 	const FString ResolvedFilePath = MDHarborDraftFiles::IsCellImageTarget(Target) ? ResolveActiveDraftImage(Target)
 		: Service->ResolveMarkdownTargetToFile(CurrentSpec.Id, CurrentSheetId, GetCurrentSheetBaseDir(), Target);
-	if (!ResolvedFilePath.IsEmpty())
-	{
-		FPlatformProcess::LaunchFileInDefaultExternalApplication(*ResolvedFilePath);
-	}
-}
-
-/** Reveal asset and file locations while preserving normal page and web navigation. */
-void SMDHarborWindow::BrowseMarkdownLinkTarget(const FString& Target)
-{
-	if (!Service.IsValid())
+	if (ResolvedFilePath.IsEmpty())
 	{
 		return;
 	}
 
-	FString Payload;
-	if (MDHarborWindowPrivate::TryStripScheme(Target, TEXT("ueasset:"), Payload))
-	{
-		const TOptional<FMDHarborReference> Reference = FMDHarborReference::Parse(Payload);
-		if (Reference && Reference->IsNative())
-		{
-			ShowReferenceDetails(*Reference);
-		}
-		else
-		{
-			BrowseAsset(Reference ? Reference->Path : Payload);
-		}
-		return;
-	}
-	const FString Address = Target.TrimStartAndEnd();
-	if (const int32 Prefix = MDHarborSyntax::SpecLength(Address))
-	{
-		OpenSpecReference(Address.Mid(Prefix).TrimStartAndEnd());
-		return;
-	}
-	if (const int32 Prefix = MDHarborSyntax::SheetLength(Address))
-	{
-		Payload = Address.Mid(Prefix).TrimStartAndEnd();
-		int32 SeparatorIndex = INDEX_NONE;
-		if (Payload.FindLastChar(TEXT('/'), SeparatorIndex) && SeparatorIndex > 0)
-		{
-			OpenSpecReference(Payload.Left(SeparatorIndex), Payload.Mid(SeparatorIndex + 1));
-		}
-		return;
-	}
-	if (MDHarborWindowPrivate::IsExternalLinkTarget(Target))
-	{
-		FPlatformProcess::LaunchURL(*Target, nullptr, nullptr);
-		return;
-	}
-
-	const FString ResolvedFilePath = MDHarborDraftFiles::IsCellImageTarget(Target) ? ResolveActiveDraftImage(Target)
-		: Service->ResolveMarkdownTargetToFile(CurrentSpec.Id, CurrentSheetId, GetCurrentSheetBaseDir(), Target);
-	if (!ResolvedFilePath.IsEmpty())
+	if (bBrowse)
 	{
 		FPlatformProcess::ExploreFolder(*ResolvedFilePath);
+	}
+	else
+	{
+		FPlatformProcess::LaunchFileInDefaultExternalApplication(*ResolvedFilePath);
 	}
 }
 
@@ -343,12 +316,6 @@ FString SMDHarborWindow::GetCurrentSheetBaseDir() const
 	}
 
 	return FPaths::GetPath(FPaths::Combine(Service->GetRootDir(), CurrentSpec.Id, Sheet->Path));
-}
-
-/** Follow a document link through the regular navigation path. */
-void SMDHarborWindow::OpenLinkedSpec(const FString& SpecId)
-{
-	SelectSpecById(SpecId);
 }
 
 /** Exclude staged draft attachments before validating a Markdown target. */

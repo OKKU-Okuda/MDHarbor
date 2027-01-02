@@ -471,7 +471,12 @@ namespace MDHarborMarkdownEditor
 	/** Fall back to generic highlighting or plain text for unknown languages. */
 	TSharedRef<const IMDHarborCodeBlockType> FMDHarborCodeBlockTypeRegistry::ResolveType(const FString& FenceInfo) const
 	{
-		const FString LanguageId = ExtractLanguageId(FenceInfo);
+		return ResolveLanguageId(ExtractLanguageId(FenceInfo));
+	}
+
+	/** Look up an already normalized fence token without stripping another leading dot. */
+	TSharedRef<const IMDHarborCodeBlockType> FMDHarborCodeBlockTypeRegistry::ResolveLanguageId(const FString& LanguageId) const
+	{
 		if (!LanguageId.IsEmpty())
 		{
 			if (const TSharedPtr<IMDHarborCodeBlockType>* FoundType = TypesByAlias.Find(LanguageId))
@@ -489,27 +494,33 @@ namespace MDHarborMarkdownEditor
 		return PlainTextType.ToSharedRef();
 	}
 
-	/** Extract the language token without a file name or attributes. */
-	FString FMDHarborCodeBlockTypeRegistry::ExtractLanguageId(const FString& FenceInfo) const
+	/** Read the normalized language and optionally the unparsed file name field. */
+	FString FMDHarborCodeBlockTypeRegistry::ExtractLanguageId(const FString& FenceInfo, FString* OutFileField) const
 	{
-		const FString TrimmedFenceInfo = FenceInfo.TrimStartAndEnd();
-		if (TrimmedFenceInfo.IsEmpty())
+		const FStringView Header = FStringView(FenceInfo).TrimStartAndEnd();
+		int32 TokenEnd = Header.Len();
+		FStringView FileField;
+		for (int32 Index = 0; Index < Header.Len(); ++Index)
 		{
-			return FString();
-		}
-
-		int32 EndIndex = TrimmedFenceInfo.Len();
-		for (int32 Index = 0; Index < TrimmedFenceInfo.Len(); ++Index)
-		{
-			const TCHAR Character = TrimmedFenceInfo[Index];
-			if (FChar::IsWhitespace(Character) || Character == TEXT(':') || Character == TEXT(',') || Character == TEXT('{'))
+			const TCHAR Character = Header[Index];
+			const bool bFileSeparator = FChar::IsWhitespace(Character) || Character == TEXT(':');
+			if (bFileSeparator || Character == TEXT(',') || Character == TEXT('{'))
 			{
-				EndIndex = Index;
+				TokenEnd = Index;
+				if (bFileSeparator && OutFileField)
+				{
+					FileField = Header.Mid(Index + 1).TrimStart();
+				}
 				break;
 			}
 		}
 
-		return NormalizeAlias(TrimmedFenceInfo.Left(EndIndex));
+		const FString LanguageId = NormalizeAlias(FString(Header.Left(TokenEnd)));
+		if (OutFileField)
+		{
+			*OutFileField = FString(FileField);
+		}
+		return LanguageId;
 	}
 
 	/** Collect the current languages in display order. */

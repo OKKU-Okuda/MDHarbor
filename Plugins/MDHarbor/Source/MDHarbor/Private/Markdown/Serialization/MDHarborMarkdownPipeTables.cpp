@@ -245,9 +245,16 @@ namespace MDHarborMarkdown
 		return TEXT("---");
 	}
 
-	/** Extract a legacy alignment override from cell styles. */
-	FString ExtractTableCellAlignmentFromStyle(const FString& StyleText)
+	/** Prefer the align attribute over the legacy style override, leaving unspecified cells empty. */
+	FString ExtractHtmlTableCellAlignment(const FString& TagText)
 	{
+		const FString Alignment = ExtractHtmlAttributeValue(TagText, TEXT("align"));
+		if (!Alignment.IsEmpty())
+		{
+			return NormalizeTextAlignment(Alignment);
+		}
+
+		const FString StyleText = ExtractHtmlAttributeValue(TagText, TEXT("style"));
 		const int32 TextAlignIndex = StyleText.Find(TEXT("text-align"), ESearchCase::IgnoreCase);
 		if (TextAlignIndex == INDEX_NONE)
 		{
@@ -291,18 +298,13 @@ namespace MDHarborMarkdown
 			return false;
 		}
 
-		const FString TagText = TrimmedCell.Left(TagEnd + 1);
-		FString Alignment = ExtractHtmlAttributeValue(TagText, TEXT("align"));
-		if (Alignment.IsEmpty())
-		{
-			Alignment = ExtractTableCellAlignmentFromStyle(ExtractHtmlAttributeValue(TagText, TEXT("style")));
-		}
+		const FString Alignment = ExtractHtmlTableCellAlignment(TrimmedCell.Left(TagEnd + 1));
 		if (Alignment.IsEmpty())
 		{
 			return false;
 		}
 
-		OutAlignment = NormalizeTextAlignment(Alignment);
+		OutAlignment = Alignment;
 		CellText = TrimmedCell.Mid(TagEnd + 1, TrimmedCell.Len() - TagEnd - 1 - CloseTag.Len()).TrimStartAndEnd();
 		return true;
 	}

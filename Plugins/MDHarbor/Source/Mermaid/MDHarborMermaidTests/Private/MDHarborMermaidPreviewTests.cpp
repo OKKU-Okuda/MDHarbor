@@ -40,15 +40,17 @@ bool FMDHarborMermaidProtocolTest::RunTest(const FString& Parameters)
 		FBase64::Decode(Command.Mid(Prefix.Len(), Command.Len() - Prefix.Len() - 3), Original)
 		&& Input.Equals(Original, ESearchCase::CaseSensitive));
 
+	Error = INVTEXT("Current error");
 	int32 ErrorLine = 7;
-	TestFalse(TEXT("Stale render reports cannot overwrite the current result"), FPage::ReadResult(TEXT("mdh:22:ok"), 23, Error, &ErrorLine));
+	TestFalse(TEXT("Stale render reports cannot overwrite the current result"), FPage::ReadResult(TEXT("mdh:22:ok"), 23, Error, ErrorLine));
+	TestEqual(TEXT("Stale results keep the current error message"), Error.ToString(), FString(TEXT("Current error")));
 	TestEqual(TEXT("Stale results keep the current error location"), ErrorLine, 7);
 	TestTrue(TEXT("A parser error is visible and a fresh render clears it"),
-		FPage::ReadResult(TEXT("mdh:23:error:Parse error on line 12: Expecting AMP"), 23, Error, &ErrorLine)
+		FPage::ReadResult(TEXT("mdh:23:error:Parse error on line 12: Expecting AMP"), 23, Error, ErrorLine)
 		&& Error.ToString().Contains(TEXT("Expecting AMP")) && ErrorLine == 12
-		&& FPage::ReadResult(TEXT("mdh:24:ok"), 24, Error, &ErrorLine) && Error.IsEmpty() && ErrorLine == INDEX_NONE);
+		&& FPage::ReadResult(TEXT("mdh:24:ok"), 24, Error, ErrorLine) && Error.IsEmpty() && ErrorLine == INDEX_NONE);
 	TestTrue(TEXT("An unlocated error cannot jump to the wrong row"),
-		FPage::ReadResult(TEXT("mdh:25:error:Unknown diagram"), 25, Error, &ErrorLine) && ErrorLine == 0);
+		FPage::ReadResult(TEXT("mdh:25:error:Unknown diagram"), 25, Error, ErrorLine) && ErrorLine == 0);
 	return true;
 }
 

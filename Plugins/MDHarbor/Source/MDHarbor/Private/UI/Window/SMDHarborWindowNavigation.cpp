@@ -151,7 +151,6 @@ bool SMDHarborWindow::NavigateToPage(const FPage& Target, bool bAllowSheetTitle)
 	CurrentRevisionState = FMDHarborRevisionState();
 	SheetRevisionStates.Reset();
 	CurrentSpecSearchResultIndex = INDEX_NONE;
-	RefreshSpecLinkOptions();
 	LoadSheet(SheetId, Target.Offset);
 	QueueRevisionStateRefresh();
 	return true;

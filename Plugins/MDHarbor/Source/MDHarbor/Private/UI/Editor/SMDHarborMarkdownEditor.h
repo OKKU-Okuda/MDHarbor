@@ -112,13 +112,11 @@ class MDHARBOR_API SMDHarborMarkdownEditor : public SCompoundWidget
 {
 public:
 	SLATE_BEGIN_ARGS(SMDHarborMarkdownEditor)
-		: _EmbeddedPreview(false)
-		, _MinimumMode(false)
+		: _MinimumMode(false)
 		, _TableCellEditor(false)
 		, _ReadingScale(1.f)
 	{
 	}
-		SLATE_ARGUMENT(bool, EmbeddedPreview)
 		SLATE_ARGUMENT(bool, MinimumMode)
 		/** A real table cell uses the compact layout with its own extension permission and context. */
 		SLATE_ARGUMENT(bool, TableCellEditor)
@@ -1220,8 +1218,6 @@ private:
 	bool MoveTableCellFocus(int32 BlockIndex, int32 RowIndex, int32 ColumnIndex, int32 Direction);
 	/** Move focus between editable blocks inside the active cell. */
 	bool MoveTableCellMiniBlockFocus(int32 BlockIndex, int32 RowIndex, int32 ColumnIndex, int32 Direction);
-	/** Return a constrained stored width or zero for automatic sizing. */
-	int32 GetTableColumnWidth(int32 BlockIndex, int32 ColumnIndex) const;
 	/** Measure natural column widths once per grid rebuild. */
 	void PrepareTableLayout(int32 BlockIndex);
 	/** Resolve a column width using the cached table layout and available text width. */
@@ -1246,12 +1242,8 @@ private:
 	FText GetTableSortIndicatorText(int32 BlockIndex, int32 ColumnIndex) const;
 	/** Read a single inline image's width, defaulting to full size. */
 	int32 GetTableCellImageWidthPercent(int32 BlockIndex, int32 RowIndex, int32 ColumnIndex, int32 ImageIndex) const;
-	/** Check whether this cell contains multiline content or block Markdown. */
-	bool ShouldEditTableCellAsRawMarkdown(int32 BlockIndex, int32 RowIndex, int32 ColumnIndex) const;
 	/** Check whether the cell should display literal code fences while editing. */
 	bool ShouldEditTableCellAsPlainRawMarkdown(int32 BlockIndex, int32 RowIndex, int32 ColumnIndex) const;
-	/** Recognize a typed list marker and rebuild the cell with the caret after it. */
-	bool TryApplyTableCellMarkdownShortcut(int32 BlockIndex, int32 RowIndex, int32 ColumnIndex, const FString& Text);
 	/** Convert a horizontal image resize delta into a constrained source percentage. */
 	void AdjustTableCellImageWidthPercent(int32 BlockIndex, int32 RowIndex, int32 ColumnIndex, int32 ImageIndex, float DeltaWidth, float ReferenceWidth);
 	/** Toggle full width while remembering the previous table width. */
@@ -1287,8 +1279,6 @@ private:
 	int32 ResizingImage = INDEX_NONE;
 	int32 ResizePreviewPercent = 100;
 	FMDHarborImageLayout ResizePreviewLayout; /**< Transient drag state for fill and pixel-based widths. */
-	/** Remove one structural element and preserve a usable caret destination. */
-	void RemoveBlock(int32 BlockIndex);
 	/** Start writing after the final block, reusing a trailing empty paragraph. */
 	FReply ContinueAtEnd();
 	/** Check whether the selected range has a neighboring block in the requested direction. */
@@ -1528,7 +1518,6 @@ private:
 	TWeakPtr<SMDHarborTextBox> PendingFocusMultiLineTextBox;
 	bool bRebuilding = false;
 	bool bReadOnly = false;
-	bool bEmbeddedPreview = false;
 	EMDHarborCommandScope CommandScope = EMDHarborCommandScope::Document;
 	bool bMinimumMode = false;
 	bool bCellHeader = false;

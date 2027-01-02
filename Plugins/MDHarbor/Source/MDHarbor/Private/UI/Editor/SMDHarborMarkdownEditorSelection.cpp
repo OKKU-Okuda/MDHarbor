@@ -49,7 +49,7 @@ FReply SMDHarborMarkdownEditor::OnPreviewKeyDown(const FGeometry& Geometry, cons
 		}
 		return FReply::Handled();
 	}
-	if (bReadOnly || bMinimumMode || bEmbeddedPreview || Blocks.IsEmpty()
+	if (bReadOnly || bMinimumMode || Blocks.IsEmpty()
 		|| !PrepareForEditorCommand(&Event) || HasOpenSlashMenu())
 	{
 		return FReply::Unhandled();
@@ -224,7 +224,7 @@ FReply SMDHarborMarkdownEditor::ContinueAtEnd()
 FReply SMDHarborMarkdownEditor::OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Mouse)
 {
 	// Treat an empty click below the document as a request to continue writing.
-	if (bReadOnly || bMinimumMode || bEmbeddedPreview || Mouse.GetEffectingButton() != EKeys::LeftMouseButton || !BlockList)
+	if (bReadOnly || bMinimumMode || Mouse.GetEffectingButton() != EKeys::LeftMouseButton || !BlockList)
 	{
 		return FReply::Unhandled();
 	}

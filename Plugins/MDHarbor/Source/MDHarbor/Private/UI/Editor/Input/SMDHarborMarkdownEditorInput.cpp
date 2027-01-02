@@ -186,7 +186,7 @@ bool SMDHarborMarkdownEditor::HandleWritingKey(int32 Index, int32 Line, const FK
 
 	const FKey Key = Event.GetKey();
 	const bool bCommand = Event.IsControlDown() || Event.IsCommandDown();
-	if (bList && Key == EKeys::Tab && !bCommand && !Event.IsAltDown() && !bMinimumMode && !bEmbeddedPreview && !bSlashCommandMenuOpen)
+	if (bList && Key == EKeys::Tab && !bCommand && !Event.IsAltDown() && !bMinimumMode && !bSlashCommandMenuOpen)
 	{
 		// Match the marker menu, including a range ending at the start of the next row.
 		using EEdit = MDHarborList::EEdit;

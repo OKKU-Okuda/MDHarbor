@@ -3,9 +3,7 @@
 #include "Extensions/Commands/MDHarborKeys.h"
 
 #include "UI/Controls/MDHarborMenu.h"
-#include "UI/Controls/SMDHarborButton.h"
 #include "UI/Workspace/SMDHarborWorkspace.h"
-#include "Widgets/SBoxPanel.h"
 
 #define LOCTEXT_NAMESPACE "SMDHarborWindow"
 
@@ -127,38 +125,6 @@ TSharedRef<SWidget> SMDHarborWindow::BuildSheetTabContextMenu(const FMDHarborShe
 			DeleteSheet(SheetId);
 		}), Enable(Index != INDEX_NONE && CurrentSpec.Sheets.Num() > 1)));
 	return Menu.MakeWidget();
-}
-
-/** Choose a target from the current library before adding a document link. */
-TSharedRef<SWidget> SMDHarborWindow::BuildSpecLinkCombo()
-{
-	return SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().FillWidth(1.f)
-		[
-			SNew(SMDHarborComboButton).Tone(EMDHarborTone::Neutral)
-			.Text(this, &SMDHarborWindow::GetSelectedSpecLinkText)
-			.OnGetMenuContent_Lambda([this]()
-			{
-				FMDHarborMenu Menu;
-				for (const TSharedPtr<FMDHarborSpecSummary>& Row : SpecLinkRows)
-				{
-					if (!Row)
-					{
-						continue;
-					}
-					Menu.Add(EMDHarborIcon::Document, FText::FromString(Row->Title), FText::FromString(Row->Id),
-						FUIAction(FExecuteAction::CreateSPLambda(this, [this, Row]() { SelectedSpecLinkOption = Row; }),
-							FCanExecuteAction(), FIsActionChecked::CreateSPLambda(this, [this, Row]() { return SelectedSpecLinkOption == Row; })));
-				}
-				return Menu.MakeWidget();
-			})
-		]
-		+ SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f, 0.f, 0.f)
-		[
-			SNew(SMDHarborButton).Icon(EMDHarborIcon::Link)
-			.ToolTipText(LOCTEXT("AddSpecLink", "Add document link"))
-			.OnClicked(this, &SMDHarborWindow::AddSelectedSpecLink)
-		];
 }
 
 /** Jump to the broken link only if this is still the originating sheet. */

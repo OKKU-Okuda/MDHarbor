@@ -1,7 +1,5 @@
 /** @file Document window lifetime, sheet actions, metadata and navigation. */
 #include "UI/Window/SMDHarborWindow.h"
-#include "Markdown/Links/MDHarborLink.h"
-#include "Markdown/MDHarborMarkdownSyntax.h"
 
 #include "Extensions/Commands/MDHarborKeys.h"
 #include "DragAndDrop/AssetDragDropOp.h"
@@ -501,68 +499,12 @@ FReply SMDHarborWindow::HandleSheetTabClicked(const FString& SheetId, EOpen Mode
 	return FReply::Handled();
 }
 
-/** Insert the document chosen by the link picker. */
-FReply SMDHarborWindow::AddSelectedSpecLink()
-{
-	if (SelectedSpecLinkOption.IsValid())
-	{
-		AddLinkedSpecToCurrentSpec(SelectedSpecLinkOption->Id);
-	}
-	return FReply::Handled();
-}
-
 /** Replace the central surface with the active sheet or the start page. */
 void SMDHarborWindow::RebuildDetails()
 {
 	if (DetailsContainer.IsValid())
 	{
 		DetailsContainer->SetContent(bHasCurrentSpec ? BuildDetailsPanel() : BuildEmptyPanel());
-	}
-}
-
-/** Remove a document-level asset association and refresh the reference list. */
-void SMDHarborWindow::RemoveAssetLink(const FString& AssetPath)
-{
-	if (!bHasCurrentSpec || !Service.IsValid() || !bIsEditing)
-	{
-		return;
-	}
-
-	if (!FlushDraft() || CheckForExternalChanges())
-	{
-		return;
-	}
-	FMDHarborSpec Pending = CurrentSpec;
-	Pending.Assets.RemoveAll([&AssetPath](const FMDHarborAssetLink& Link)
-	{
-		return Link.Path == AssetPath;
-	});
-	if (Service->SaveSpec(Pending, &SavedSpecSnapshot))
-	{
-		CurrentSpec = MoveTemp(Pending);
-		RefreshSpecList();
-		if (ViewLayout.Panel == EPanel::References)
-		{
-			RefreshPanel();
-		}
-	}
-}
-
-/** Add a referenced document only once to the active document. */
-void SMDHarborWindow::AddLinkedSpecToCurrentSpec(const FString& SpecId)
-{
-	if (!bHasCurrentSpec || !bIsEditing || SpecId.IsEmpty() || CurrentSpec.LinkedSpecs.Contains(SpecId) || CheckForExternalChanges())
-	{
-		return;
-	}
-
-	FMDHarborSpec Pending = CurrentSpec;
-	Pending.LinkedSpecs.Add(SpecId);
-	if (Service->SaveSpec(Pending, &SavedSpecSnapshot))
-	{
-		CurrentSpec = MoveTemp(Pending);
-		const FMDHarborLink Link{TEXT("Spec: ") + SpecId, MDHarborSyntax::Spec + SpecId};
-		AppendToCurrentSheet(Link.Markdown() + LINE_TERMINATOR);
 	}
 }
 
@@ -586,19 +528,6 @@ void SMDHarborWindow::AddSpecTag(const FString& TagText)
 		Tags.Add(CleanTag);
 	}
 	TagsTextBox->SetText(FText::FromString(FString::Join(Tags, TEXT(", "))));
-}
-
-/** Find the mutable sheet matching the active identifier. */
-FMDHarborSheet* SMDHarborWindow::FindCurrentSheet()
-{
-	for (FMDHarborSheet& Sheet : CurrentSpec.Sheets)
-	{
-		if (Sheet.Id == CurrentSheetId)
-		{
-			return &Sheet;
-		}
-	}
-	return nullptr;
 }
 
 /** Find an active document sheet by stable identifier. */
@@ -628,14 +557,6 @@ bool SMDHarborWindow::DoesSheetHaveDraft(const FMDHarborSheet& Sheet) const
 	}
 
 	return Service->HasDraft(CurrentSpec.Id, Sheet.Id);
-}
-
-/** Show the chosen document title or a prompt when no target is selected. */
-FText SMDHarborWindow::GetSelectedSpecLinkText() const
-{
-	return SelectedSpecLinkOption.IsValid()
-		? FText::FromString(SelectedSpecLinkOption->Title)
-		: LOCTEXT("NoSpecLinkSelection", "No linked document");
 }
 
 /** Distinguish starting a new edit from continuing an existing draft. */

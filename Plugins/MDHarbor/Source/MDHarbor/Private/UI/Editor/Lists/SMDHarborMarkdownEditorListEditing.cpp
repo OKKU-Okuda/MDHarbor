@@ -6,7 +6,7 @@
 /** Exclude the row at a trailing zero-width endpoint, even if it belongs to the next block. */
 SMDHarborMarkdownEditor::FListRows SMDHarborMarkdownEditor::SelectedListRows() const
 {
-	if (bReadOnly || bEmbeddedPreview || HasBlockSelection() || PendingProseText)
+	if (bReadOnly || HasBlockSelection() || PendingProseText)
 	{
 		return {};
 	}

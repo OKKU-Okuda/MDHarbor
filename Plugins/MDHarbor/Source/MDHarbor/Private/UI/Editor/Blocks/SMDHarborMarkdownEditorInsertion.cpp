@@ -212,19 +212,3 @@ void SMDHarborMarkdownEditor::SetImageBaseDir(const FString& InImageBaseDir)
 {
 	ImageBaseDir = InImageBaseDir;
 }
-
-/** Remove one structural element and preserve a usable caret destination. */
-void SMDHarborMarkdownEditor::RemoveBlock(int32 BlockIndex)
-{
-	if (!bReadOnly && Blocks.IsValidIndex(BlockIndex))
-	{
-		Blocks.RemoveAt(BlockIndex);
-		if (Blocks.IsEmpty())
-		{
-			Blocks.Add(FMDHarborMarkdown::MakeDefaultBlock(EMDHarborMarkdownBlockType::Paragraph));
-		}
-		ClearBlockSelection();
-		RebuildBlockList();
-		NotifyMarkdownChanged();
-	}
-}

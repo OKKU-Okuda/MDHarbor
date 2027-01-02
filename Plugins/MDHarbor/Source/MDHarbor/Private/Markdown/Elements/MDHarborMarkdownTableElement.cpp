@@ -113,15 +113,14 @@ namespace MDHarborMarkdownElements
 		TRACE_CPUPROFILER_EVENT_SCOPE(MDHarbor::BuildTableWidget);
 		// Arrange row and column controls around one surface per editable cell.
 		Editor.EnsureTableShape(Editor.Blocks[BlockIndex]);
-		// Reserve handle space before selection so a cell stays under the pointer on the first click.
-		const bool bPreviewMode = Editor.bReadOnly || Editor.bEmbeddedPreview;
 		Editor.PrepareTableLayout(BlockIndex);
 		TSharedRef<SMDHarborTableGrid> Grid = SNew(SMDHarborTableGrid);
 		SMDHarborMarkdownEditor::FTableGrid& View = Editor.TableGrids.Add(BlockIndex);
 		View.Panel = Grid;
 		View.SetOrder(Editor.GetTableDisplayRowOrder(BlockIndex));
 		View.bRectangular = Editor.TableSupportsRange(BlockIndex);
-		View.bHandles = !bPreviewMode && !Editor.bMinimumMode && View.bRectangular;
+		// Reserve handle space before selection so a cell stays under the pointer on the first click.
+		View.bHandles = !Editor.bReadOnly && !Editor.bMinimumMode && View.bRectangular;
 		const FMDHarborMarkdownTableModel& Model = Editor.Blocks[BlockIndex].TableModel;
 		View.bHasHeader = View.Order.Num() > 2 && Editor.Blocks[BlockIndex].bTableFirstRowHeader && !Model.CrossesHeader(true);
 		View.bHasColumnHeader = Editor.Blocks[BlockIndex].bTableFirstColumnHeader && !Model.CrossesHeader(false);
@@ -234,7 +233,7 @@ namespace MDHarborMarkdownElements
 				Grid
 			];
 
-		if (!bPreviewMode && !Editor.bReadOnly)
+		if (!Editor.bReadOnly)
 		{
 			TableFrame = SNew(SOverlay)
 				+ SOverlay::Slot()
@@ -281,7 +280,7 @@ namespace MDHarborMarkdownElements
 				[TableViewport]
 			]
 			+ SOverlay::Slot().VAlign(VAlign_Bottom)[Track];
-		const TSharedRef<SWidget> Body = bPreviewMode ? Editor.BuildPreviewEditButton(BlockIndex, TableWidget) : TableWidget;
+		const TSharedRef<SWidget> Body = Editor.bReadOnly ? Editor.BuildPreviewEditButton(BlockIndex, TableWidget) : TableWidget;
 		if (!Editor.TableSortStates.Contains(BlockIndex))
 		{
 			return Body;

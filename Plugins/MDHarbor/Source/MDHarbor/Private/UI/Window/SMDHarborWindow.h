@@ -302,16 +302,16 @@ private:
 	TSharedRef<SWidget> BuildDraftImageGuide();
 	/** Distinguish instant title filtering from the more expensive asset and full-text searches. */
 	TSharedRef<SWidget> BuildSearchOptionsPanel();
+	/** Route a tag selection to the library filter or document metadata. */
+	enum class ETagDestination : uint8 { Filter, Document };
 	/** Populate tag suggestions only when the popup opens. */
-	TSharedRef<SWidget> BuildTagSuggestionMenu();
+	TSharedRef<SWidget> BuildTagSuggestionMenu(ETagDestination Destination);
 	/** Keep the tag host stable so a single chip change does not rebuild other fields. */
 	TSharedRef<SWidget> BuildTagFilterTokenBar();
 	/** Wrap removable tags within the available sidebar width. */
 	TSharedRef<SWidget> BuildTagFilterTokensContent();
 	/** Keep free-form tags editable while offering existing tags from a lazy menu. */
 	TSharedRef<SWidget> BuildTagEditor();
-	/** Read current tags on demand to reflect changes made outside this document. */
-	TSharedRef<SWidget> BuildSpecTagMenu();
 	/** Carry only presentation preferences across sheets. Document text and history stay sheet-specific. */
 	TSharedRef<SWidget> BuildDetailsPanel();
 	/** Provide real entry points on an empty canvas and keep them usable inside shallow docks. */
@@ -430,8 +430,6 @@ private:
 	TSharedRef<SWidget> BuildSpecTemplateMenu();
 	/** Keep template actions scoped to the document that opened the menu. */
 	TSharedRef<SWidget> BuildSheetTemplateMenu();
-	/** Choose a target from the current library before adding a document link. */
-	TSharedRef<SWidget> BuildSpecLinkCombo();
 	/** Exclude present parents, the selected folders and their descendants from move targets. */
 	void ChooseMoveFolder(TArray<TSharedPtr<FMDHarborTreeItem>> Items);
 	/** Get same-kind siblings in the order visible to the user. */
@@ -501,8 +499,6 @@ private:
 	FReply JumpToCurrentSpecSearchResultByDelta(int32 Delta);
 	/** Start a paired capture in response to the optional developer menu action. */
 	FReply SavePreviewAndEditScreenshots();
-	/** Insert the document chosen by the link picker. */
-	FReply AddSelectedSpecLink();
 	/** Rename the selected folder or document and remap any matching page history. */
 	FReply RenameTreeItem(TSharedPtr<FMDHarborTreeItem> Item);
 	/** Reload the active document following a successful move or rename. */
@@ -529,8 +525,6 @@ private:
 	bool DoesSummaryMatchTagFilter(const FMDHarborSpecSummary& Summary, const TArray<FString>& Tokens) const;
 	/** Search partial names only in actual links, including labels in the live draft. */
 	bool DoesSummaryMatchAssetFilter(const FMDHarborSpecSummary& Summary) const;
-	/** Refresh available link targets while excluding the current document. */
-	void RefreshSpecLinkOptions();
 	/** Replace the central surface with the active sheet or the start page. */
 	void RebuildDetails();
 	/** Read the requested sheet and rebuild the editor with its matching session when available. */
@@ -649,18 +643,14 @@ private:
 	void ShowReferenceDetails(const FMDHarborReference& Requested, TSharedPtr<SMDHarborQuickPreview> Reader = nullptr);
 	/** Reveal asset and file locations while preserving normal page and web navigation. */
 	void BrowseMarkdownLinkTarget(const FString& Target);
+	/** Share link resolution while distinguishing open and reveal actions for local targets. */
+	void FollowMarkdownLink(const FString& Target, bool bBrowse);
 	/** Resolve the document token before navigating to an optional sheet. */
 	bool OpenSpecReference(const FString& SpecToken, const FString& SheetToken = FString());
 	/** Match a document token against storage, then look up its ID or title in the cached library. */
 	bool ResolveSpecToken(const FString& SpecToken, FString& OutSpecId) const;
 	/** Resolve the sheet directory for relative Markdown references. */
 	FString GetCurrentSheetBaseDir() const;
-	/** Remove a document-level asset association and refresh the reference list. */
-	void RemoveAssetLink(const FString& AssetPath);
-	/** Follow a document link through the regular navigation path. */
-	void OpenLinkedSpec(const FString& SpecId);
-	/** Add a referenced document only once to the active document. */
-	void AddLinkedSpecToCurrentSpec(const FString& SpecId);
 	/** Return a valid insertion position or a picker request only for exposed document regions. */
 	TOptional<int32> AssetDropTarget(FVector2D Position) const;
 	/** Summarize how the selected assets would affect one destination sheet. */
@@ -715,8 +705,6 @@ private:
 	/** Keep all validation details scrollable with a single acknowledgement action. */
 	void ShowMDHarborErrorDialog(const FText& Title, const FText& Message, const TArray<FString>& Details) const;
 
-	/** Find the mutable sheet matching the active identifier. */
-	FMDHarborSheet* FindCurrentSheet();
 	/** Find an active document sheet by stable identifier. */
 	const FMDHarborSheet* FindSheetById(const FString& SheetId) const;
 	/** Check for an unapplied draft associated with a sheet. */
@@ -737,8 +725,6 @@ private:
 	FText GetRevisionTooltipText(const FMDHarborRevisionState& RevisionState) const;
 	/** Look up cached revision information without contacting the provider during paint. */
 	FMDHarborRevisionState GetSheetRevisionStateForTab(const FString& SheetId) const;
-	/** Show the chosen document title or a prompt when no target is selected. */
-	FText GetSelectedSpecLinkText() const;
 	/** Distinguish starting a new edit from continuing an existing draft. */
 	FText GetEditButtonText() const;
 	/** Return the most relevant draft, write failure or conflict message. */
@@ -777,8 +763,6 @@ private:
 	TMap<FString, TSharedPtr<FMDHarborTreeItem>> SpecTreeNodes; /**< Nodes reused by ID across library refreshes. */
 	TSet<FString> ExpandedFolders; /**< Expansion state to restore after clearing a filter. */
 	bool bTreeFiltered = false; /**< Whether filtering controls expansion in the current tree. */
-	TArray<TSharedPtr<FMDHarborSpecSummary>> SpecLinkRows; /**< Potential link targets other than the current document. */
-	TSharedPtr<FMDHarborSpecSummary> SelectedSpecLinkOption; /**< Document chosen by the link picker. */
 
 	TSharedPtr<STreeView<TSharedPtr<FMDHarborTreeItem>>> SpecTreeView; /**< Virtualized library tree. */
 	TSharedPtr<SBorder> DetailsContainer; /**< Host for the start page or the active document. */
@@ -826,7 +810,6 @@ private:
 	FString CurrentSpecSearchText; /**< Query across the sheets of the active document. */
 	bool bSpecSearchSource = false; /**< Match raw Markdown instead of visible text. */
 	int32 PendingSpecFindStep = 1; /**< Direction to use after committing a delayed query. */
-	TArray<FString> TagSuggestions; /**< Known tags offered by the suggestion popup. */
 	TArray<FString> CurrentDraftAttachments; /**< Staged media referenced by this draft. */
 	FMDHarborService::FAttachmentHistory AttachmentHistory; /**< Staged media retained across undo and redo. */
 	TArray<TSharedPtr<FString>> StatusOptions; /**< Stored workflow states accepted by the service. */

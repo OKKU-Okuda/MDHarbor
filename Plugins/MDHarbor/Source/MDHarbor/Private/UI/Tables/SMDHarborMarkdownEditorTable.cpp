@@ -334,7 +334,7 @@ TSharedRef<SWidget> SMDHarborMarkdownEditor::BuildTableCellWidget(int32 BlockInd
 	const bool bHeader = IsTableHeaderCell(BlockIndex, RowIndex, ColumnIndex);
 	const bool bSort = RowIndex == 0 && IsTableSortable(BlockIndex);
 	const FIntRect* Span = Blocks[BlockIndex].TableModel.MergeAt({ColumnIndex, RowIndex});
-	const bool bResize = !bReadOnly && !bMinimumMode && !bEmbeddedPreview;
+	const bool bResize = !bReadOnly && !bMinimumMode;
 	const bool bSortButton = bSort && !bActive;
 	const FIntPoint LastCell = Span ? Cell + FIntPoint(Span->Width(), Span->Height()) - FIntPoint(1, 1) : Cell;
 	const auto Surface = [this, BlockIndex, Cell, LastCell, bActive, bHeader]()

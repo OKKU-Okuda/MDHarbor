@@ -10,30 +10,9 @@ namespace MDHarborMarkdownEditor
 	FCodeFenceParts ParseCodeFenceInfo(const FString& FenceInfo)
 	{
 		FCodeFenceParts Parts;
-		const FString TrimmedFenceInfo = FenceInfo.TrimStartAndEnd();
-		if (TrimmedFenceInfo.IsEmpty())
+		Parts.LanguageId = FMDHarborCodeBlockTypeRegistry::Get().ExtractLanguageId(FenceInfo, &Parts.FileName);
+		if (!Parts.FileName.IsEmpty())
 		{
-			return Parts;
-		}
-
-		int32 EndIndex = TrimmedFenceInfo.Len();
-		TCHAR Separator = TEXT('\0');
-		for (int32 Index = 0; Index < TrimmedFenceInfo.Len(); ++Index)
-		{
-			const TCHAR Character = TrimmedFenceInfo[Index];
-			if (FChar::IsWhitespace(Character) || Character == TEXT(':') || Character == TEXT(',') || Character == TEXT('{'))
-			{
-				EndIndex = Index;
-				Separator = Character;
-				break;
-			}
-		}
-
-		// Preserve the author's file name while looking up a case-insensitive language alias.
-		Parts.LanguageId = FMDHarborCodeBlockTypeRegistry::Get().ExtractLanguageId(TrimmedFenceInfo.Left(EndIndex));
-		if (EndIndex < TrimmedFenceInfo.Len() && (Separator == TEXT(':') || FChar::IsWhitespace(Separator)))
-		{
-			Parts.FileName = TrimmedFenceInfo.Mid(EndIndex + 1).TrimStartAndEnd();
 			Parts.FileName.RemoveFromStart(TEXT("filename="));
 			Parts.FileName.RemoveFromStart(TEXT("file="));
 			if (Parts.FileName.Len() >= 2

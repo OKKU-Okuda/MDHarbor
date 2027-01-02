@@ -12,7 +12,7 @@
 /** Preserve an existing selection if the clicked marker belongs to it. */
 FReply SMDHarborMarkdownEditor::OpenListMenu(int32 Block, int32 Line, uint32 Generation, FVector2D Position)
 {
-	if (bReadOnly || bEmbeddedPreview || WidgetGeneration != Generation || !PrepareForEditorCommand()
+	if (bReadOnly || WidgetGeneration != Generation || !PrepareForEditorCommand()
 		|| PendingProseText || !Blocks.IsValidIndex(Block) || !Blocks[Block].Lines.IsValidIndex(Line))
 	{
 		return FReply::Handled();

@@ -584,7 +584,7 @@ void SMDHarborMermaidPreview::ReceiveTitle(const FText& Title, uint32 Generation
 		return;
 	}
 	const uint32 Drawing = Restore ? Restore->Revision : Revision;
-	if (State != EState::Rendering || !FMDHarborMermaidPage::ReadResult(Message, Drawing, LastError, &ErrorLine))
+	if (State != EState::Rendering || !FMDHarborMermaidPage::ReadResult(Message, Drawing, LastError, ErrorLine))
 	{
 		return;
 	}

@@ -100,14 +100,16 @@ namespace MDHarborMarkdownEditor
 		bool CanIndent(const FString& Id, bool bDedent) const;
 		/** Fall back to generic highlighting or plain text for unknown languages. */
 		MDHARBOR_API TSharedRef<const IMDHarborCodeBlockType> ResolveType(const FString& FenceInfo) const;
+		/** Look up an already normalized fence token without stripping another leading dot. */
+		TSharedRef<const IMDHarborCodeBlockType> ResolveLanguageId(const FString& LanguageId) const;
 		/** Create a syntax highlighter for a fixed language. */
 		TSharedRef<ITextLayoutMarshaller> CreateTextMarshaller(const FString& FenceInfo, const FSlateFontInfo& BaseFont) const;
 		/** Follow changes to the current fence language during editing. */
 		TSharedRef<ITextLayoutMarshaller> CreateTextMarshaller(const TAttribute<FString>& FenceInfo, const FSlateFontInfo& BaseFont) const;
 		/** Read syntax and surface colors from the active editor settings. */
 		FMDHarborCodeBlockPalette GetPalette() const;
-		/** Extract the language token without a file name or attributes. */
-		FString ExtractLanguageId(const FString& FenceInfo) const;
+		/** Read the normalized language and optionally the unparsed file name field. */
+		FString ExtractLanguageId(const FString& FenceInfo, FString* OutFileField = nullptr) const;
 		/** Collect the current languages in display order. */
 		MDHARBOR_API void GetLanguageOptions(TArray<FMDHarborCodeBlockLanguageOption>& OutOptions) const;
 

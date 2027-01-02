@@ -2,6 +2,7 @@
 #include "Storage/Serialization/MDHarborJson.h"
 
 #include "HAL/FileManager.h"
+#include "Storage/MDHarborTypes.h"
 #include "Storage/Loading/MDHarborTextReader.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -11,6 +12,32 @@
 
 namespace MDHarborJson
 {
+	/** Read shared manifest and index metadata without changing cache-only fields. */
+	void ReadSummaryFields(const TSharedPtr<FJsonObject>& Object, FMDHarborSpecSummary& OutSummary)
+	{
+		OutSummary.Id = GetStringField(Object, TEXT("id"));
+		OutSummary.Title = GetStringField(Object, TEXT("title"));
+		OutSummary.FolderPath = GetStringField(Object, TEXT("folderPath"));
+		OutSummary.Status = GetStringField(Object, TEXT("status"), TEXT("Draft"));
+		OutSummary.Owner = GetStringField(Object, TEXT("owner"));
+		OutSummary.Tags = JsonToStringArray(Object, TEXT("tags"));
+		OutSummary.UpdatedAt = GetStringField(Object, TEXT("updatedAt"));
+		OutSummary.Order = GetIntField(Object, TEXT("order"));
+	}
+
+	/** Update shared metadata in place, preserving any other fields on the object. */
+	void WriteSummaryFields(FJsonObject& Object, const FMDHarborSpecSummary& Summary)
+	{
+		Object.SetStringField(TEXT("id"), Summary.Id);
+		Object.SetStringField(TEXT("title"), Summary.Title);
+		Object.SetStringField(TEXT("folderPath"), Summary.FolderPath);
+		Object.SetStringField(TEXT("status"), Summary.Status);
+		Object.SetStringField(TEXT("owner"), Summary.Owner);
+		Object.SetArrayField(TEXT("tags"), StringArrayToJson(Summary.Tags));
+		Object.SetStringField(TEXT("updatedAt"), Summary.UpdatedAt);
+		Object.SetNumberField(TEXT("order"), Summary.Order);
+	}
+
 	/** Keep invalid numeric metadata from changing the order of adjacent documents. */
 	int32 GetIntField(const TSharedPtr<FJsonObject>& Object, const FString& FieldName, int32 DefaultValue)
 	{

@@ -10,8 +10,23 @@
 #include "SourceControlOperations.h"
 #include "Storage/Revision/MDHarborProviderStatus.h"
 
-namespace MDHarborRevision
+namespace MDHarborServiceRevisionPrivate
 {
+	/** Return the published sheet owned by OutSpec, or null if the manifest or sheet is missing. */
+	static const FMDHarborSheet* LoadSheet(const FMDHarborService& Service, const FString& SpecId,
+		const FString& SheetId, FMDHarborSpec& OutSpec)
+	{
+		if (!Service.LoadSpec(SpecId, OutSpec, false))
+		{
+			return nullptr;
+		}
+
+		return OutSpec.Sheets.FindByPredicate([&SheetId](const FMDHarborSheet& Candidate)
+		{
+			return Candidate.Id == SheetId;
+		});
+	}
+
 	/** Request history only when the caller needs the individual revision records. */
 	static bool Refresh(ISourceControlProvider& Provider, const TArray<FString>& Files, bool bHistory)
 	{
@@ -53,7 +68,7 @@ FMDHarborService::FRevisionSource FMDHarborService::GetRevisionSource(bool bUpda
 	{
 		Source.Update = [&Provider](const TArray<FString>& Files)
 		{
-			return MDHarborRevision::Refresh(Provider, Files, false);
+			return MDHarborServiceRevisionPrivate::Refresh(Provider, Files, false);
 		};
 	}
 	return Source;
@@ -241,37 +256,13 @@ FString FMDHarborService::GetRevisionSheetPath(const FString& SpecId, const FMDH
 	return FPaths::FileExists(File) && !IFileManager::Get().IsSymlink(*File) ? File : FString();
 }
 
-/** Query a complete document and optionally refresh provider state. */
-bool FMDHarborService::GetSpecRevisionState(const FString& SpecId, FMDHarborRevisionState& OutState, bool bUpdateStatus) const
-{
-	OutState = FMDHarborRevisionState();
-
-	FMDHarborSpec Spec;
-	if (!LoadSpec(SpecId, Spec, false))
-	{
-		return false;
-	}
-
-	const FRevisionSource Source = GetRevisionSource(bUpdateStatus);
-	ReadRevisionStates(Spec, Source, OutState, nullptr);
-	return !Source.Update || OutState.bSourceControlAvailable;
-}
-
 /** Resolve one sheet and query its file without enumerating the rest of the document. */
 bool FMDHarborService::GetSheetRevisionState(const FString& SpecId, const FString& SheetId, FMDHarborRevisionState& OutState, bool bUpdateStatus) const
 {
 	OutState = FMDHarborRevisionState();
 
 	FMDHarborSpec Spec;
-	if (!LoadSpec(SpecId, Spec, false))
-	{
-		return false;
-	}
-
-	const FMDHarborSheet* Sheet = Spec.Sheets.FindByPredicate([&SheetId](const FMDHarborSheet& Candidate)
-	{
-		return Candidate.Id == SheetId;
-	});
+	const FMDHarborSheet* Sheet = MDHarborServiceRevisionPrivate::LoadSheet(*this, SpecId, SheetId, Spec);
 	if (Sheet == nullptr)
 	{
 		return false;
@@ -293,15 +284,7 @@ bool FMDHarborService::GetSheetRevisionHistory(const FString& SpecId, const FStr
 	}
 
 	FMDHarborSpec Spec;
-	if (!LoadSpec(SpecId, Spec, false))
-	{
-		return false;
-	}
-
-	const FMDHarborSheet* Sheet = Spec.Sheets.FindByPredicate([&SheetId](const FMDHarborSheet& Candidate)
-	{
-		return Candidate.Id == SheetId;
-	});
+	const FMDHarborSheet* Sheet = MDHarborServiceRevisionPrivate::LoadSheet(*this, SpecId, SheetId, Spec);
 	if (Sheet == nullptr)
 	{
 		return false;
@@ -313,7 +296,7 @@ bool FMDHarborService::GetSheetRevisionHistory(const FString& SpecId, const FStr
 		return false;
 	}
 
-	if (!MDHarborRevision::Refresh(Provider, {SheetPath}, true))
+	if (!MDHarborServiceRevisionPrivate::Refresh(Provider, {SheetPath}, true))
 	{
 		return false;
 	}
@@ -340,32 +323,4 @@ bool FMDHarborService::GetSheetRevisionHistory(const FString& SpecId, const FStr
 		OutHistory.Add(MoveTemp(Entry));
 	}
 	return true;
-}
-
-/** Refresh each visible summary without discarding other rows if one lookup fails. */
-bool FMDHarborService::RefreshRevisionStateForSummaries(TArray<FMDHarborSpecSummary>& InOutSummaries, bool bUpdateStatus) const
-{
-	if (InOutSummaries.IsEmpty())
-	{
-		return true;
-	}
-	const FRevisionSource Source = GetRevisionSource(bUpdateStatus);
-	bool bSuccess = true;
-	for (FMDHarborSpecSummary& Summary : InOutSummaries)
-	{
-		Summary.RevisionState = {};
-		if (!Source.Lookup)
-		{
-			// Keep the provider label without opening every manifest in an offline library.
-			Summary.RevisionState.ProviderName = Source.Name;
-			continue;
-		}
-		FMDHarborSpec Spec;
-		if (LoadSpec(Summary.Id, Spec, false))
-		{
-			ReadRevisionStates(Spec, Source, Summary.RevisionState, nullptr);
-			bSuccess &= !Source.Update || Summary.RevisionState.bSourceControlAvailable;
-		}
-	}
-	return bSuccess;
 }

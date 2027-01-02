@@ -46,7 +46,7 @@ namespace MDHarborMcpStructure
 	}
 
 	/** Return the exact block span, keeping heading section ends separate from the heading marker itself. */
-	static TSharedRef<FJsonObject> DescribeBlock(const FSnapshot& Sheet, int32 Index, const FString& Language)
+	static TSharedRef<FJsonObject> DescribeBlock(const FSnapshot& Sheet, int32 Index, const FString& Language, bool bDiagram)
 	{
 		const FMDHarborMarkdownBlock& Block = Sheet.Blocks[Index];
 		const TSharedRef<FJsonObject> Row = MakeShared<FJsonObject>();
@@ -74,7 +74,6 @@ namespace MDHarborMcpStructure
 		else if (Block.Type == EKind::CodeBlock)
 		{
 			Row->SetStringField(TEXT("language"), Language);
-			const bool bDiagram = MDHarborMermaid::IsLanguage(Language);
 			Row->SetBoolField(TEXT("mermaid"), bDiagram);
 			if (bDiagram)
 			{
@@ -135,23 +134,26 @@ FString UMDHarborStructureToolset::Outline(const FMDHarborStructureSource& Sourc
 		const FMDHarborMarkdownBlock& Block = Sheet.Blocks[Index];
 		if ((Mode == TEXT("headings") && Block.Type != EKind::Heading)
 			|| (Mode == TEXT("lists") && !IsList(Block.Type))
-			|| (Mode == TEXT("tables") && Block.Type != EKind::Table)
-			|| (Mode == TEXT("diagrams") && Block.Type != EKind::CodeBlock))
+			|| (Mode == TEXT("tables") && Block.Type != EKind::Table))
 		{
 			continue;
 		}
+
 		FString Language;
+		bool bDiagram = false;
 		if (Block.Type == EKind::CodeBlock)
 		{
 			Language = MDHarborMarkdownEditor::ParseCodeFenceInfo(Block.LinkTarget).LanguageId;
-			if (Mode == TEXT("diagrams") && !MDHarborMermaid::IsLanguage(Language))
-			{
-				continue;
-			}
+			bDiagram = MDHarborMermaid::IsLanguage(Language);
 		}
+		if (Mode == TEXT("diagrams") && !bDiagram)
+		{
+			continue;
+		}
+
 		if (PageRange.IncludeNext())
 		{
-			Rows.Add(MakeShared<FJsonValueObject>(DescribeBlock(Sheet, Index, Language)));
+			Rows.Add(MakeShared<FJsonValueObject>(DescribeBlock(Sheet, Index, Language, bDiagram)));
 		}
 	}
 	return EncodeRows(MoveTemp(Rows), Offset, PageRange.Total, Sheet.Result());
