@@ -284,7 +284,6 @@ function Get-SkyloomPathRule {
         '^Plugins/MDHarbor/Source/MDHarbor/Private/Storage/SourceControl/.+\.cpp$' {
             $reason = 'Source control adapters, commit conflict handling and workspace updates.'
             $tests = 'MDHarbor.Storage.SourceControl.', 'MDHarbor.Storage.CommitAndConflict', 'MDHarbor.Workspace.Updates.'
-            $check = $p4Check
             break
         }
         '^Plugins/MDHarbor/Source/MDHarbor/Private/Storage/Loading/.+\.cpp$' {
@@ -303,7 +302,6 @@ function Get-SkyloomPathRule {
                 'MDHarbor.Slate.AttachmentHistory', 'MDHarbor.Slate.SheetCreation',
                 'MDHarbor.Slate.SheetLanguages', 'MDHarbor.Slate.SpecSearch'
             if ($Path -match '/(Analysis|Library|Links)/') { $tests += 'MDHarbor.References.' }
-            if ($Path -match '/Revision/') { $check = $p4Check }
             if ($Path -match '/Transfer/') { $tests += 'MDHarbor.Markdown.', 'MDHarbor.Extensions.' }
             break
         }
@@ -515,6 +513,11 @@ function Get-SkyloomPathRule {
             $check = "$scripts/Tests/Installation/Test-Installers.ps1"
             break
         }
+        '^\.agents/skills/mdharbordev-(?:release-review/scripts/(?:Sync-SkillCopies|SkillCopies|Get-SkillFingerprints)|workflow/scripts/Tests/Workflows/Test-SkillCopies)\.ps1$' {
+            $reason = 'Skill copy synchronization and fingerprint checks.'
+            $check = "$scripts/Tests/Workflows/Test-SkillCopies.ps1", $skillCheck
+            break
+        }
         '^\.agents/skills/mdharbordev-[^/]+/' {
             $reason = 'Development skill files run outside the ordinary UE automation workers.'
             $check = 'Review the changed skill and run its focused checks with the supported tools.'
@@ -538,6 +541,22 @@ function Get-SkyloomPathRule {
         $tests = 'MDHarbor.', 'MDHarborSample.'
         $play = $true
     }
+
+    # Keep normal UI/storage coverage and the shared-header fallback alongside the isolated provider checks.
+    if ($Path -match '^Plugins/MDHarbor/Source/MDHarbor/Private/(?:(?:Storage|UI/Window)/Revision|Storage/SourceControl)/.+\.(cpp|h)$') {
+        if ($Path -match '/Revision/(?:SMDHarborWindow(?:Sync|UpdateActions|CheckOnOpen)|MDHarbor(?:SheetSync|PerforceSync|ProviderStatus|ServiceRevision|FileReservation))\.(cpp|h)$') {
+            $check = @($check) + $p4Full
+            $reason += ' Verify single-file fetches in both isolated Perforce depots.'
+        } else {
+            $check = @($check) + $p4Check
+        }
+    }
+
+    if ($Path -match '^(?:AGENTS|CLAUDE|Docs/CodingStandards|Docs/Verification-ja)\.md$|^\.codex/(?:agents/|config\.example\.toml$)' -or
+        $Path -match '^\.agents/skills/mdharbordev-[^/]+/(?:SKILL\.md|agents/openai\.yaml|references/.+\.md|scripts/Tests/Workflows/Test-DevelopmentRules\.ps1)$') {
+        $check = @($check) + "$scripts/Tests/Workflows/Test-DevelopmentRules.ps1"
+    }
+
     if ($Path -match '^(?:Plugins/MDHarbor/)?README(?:_ja)?\.md$|^Docs/(?:Distribution(?:-ja)?\.md$|Images/|Showcase/)|^Plugins/MDHarbor/(?:Docs/Images/|Resources/Icon128\.png$)|^MDHarborSample\.png$') {
         $check = @($check) + $readmeLinks
     }

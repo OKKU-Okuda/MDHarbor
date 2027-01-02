@@ -61,6 +61,14 @@ jobs:
           if (!$skills.Count -or $false -in $skills.MatchesProject) { throw 'Review distributed skills.' }
           "Verified $($skills.Count) skill files."
 
+      - name: Check development instructions and exercise skill copy protection
+        run: |
+          foreach ($name in 'Test-DevelopmentRules', 'Test-SkillCopies') {
+            $result = & "$env:SCRIPTS/Tests/Workflows/$name.ps1"
+            if ($result.passed -isnot [bool] -or !$result.passed) { throw "$name failed." }
+            $result | Format-List
+          }
+
       - name: Test change selection and UE log handling without launching the editor
         run: |
           foreach ($name in 'Test-SkyloomImpact', 'Test-SkyloomRunner') {
