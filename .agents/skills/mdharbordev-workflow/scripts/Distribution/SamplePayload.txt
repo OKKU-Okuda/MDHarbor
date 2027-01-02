@@ -122,6 +122,7 @@ Docs/Images/Beacon-ja.png
 Docs/Images/EdgeIcons.png
 Docs/Images/Updates-en.png
 Docs/Images/Updates-ja.png
+Docs/Showcase/MDHarbor-agent.en.mp4
 Docs/Showcase/MDHarbor.en.gif
 Docs/Showcase/MDHarbor.en.mp4
 Docs/Showcase/MDHarbor.ja.gif

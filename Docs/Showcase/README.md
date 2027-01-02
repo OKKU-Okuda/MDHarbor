@@ -8,6 +8,14 @@ Change the trial radius in the playtest plan, add a diagram and follow the tunin
 
 テスト用の半径を変えて図を追加し、調整用アセットから仕様書の該当行へ戻ります。
 
+## Before changing Pulse · パルスの仕様を変える前に
+
+[Download the illustrated AI workflow (21s, English MP4)](https://github.com/OKKU-Okuda/MDHarbor/raw/refs/heads/main/Docs/Showcase/MDHarbor-agent.en.mp4) · [Offline copy](MDHarbor-agent.en.mp4)
+
+Which playtest notes should you revisit when the range changes? The clip combines Unreal Editor footage with an illustrated `FindBacklinks` lookup. In the Skyloom design document, the three English links are in [Controls](../../MDHarborDocs/Skyloom/Sheets/Controls.en.md), [Play](../../MDHarborDocs/Skyloom/Sheets/Play.en.md) and [Playtest](../../MDHarborDocs/Skyloom/Sheets/Playtest.en.md). Try the [read-only prompt](../../README.md#pulse-review) with Unreal MCP.
+
+射程を変える前に、どのテスト項目を見直すかを調べます。UE の操作映像に、Skyloom の企画仕様書の英語版にある3つの参照を使った検索例を重ねました。AI への依頼と結果は図解です。[日本語の依頼例](../../README_ja.md#pulse-review)も試せます。
+
 ## Chapters for the full 70-second demo · 本編（70秒）のチャプター
 
 | Time | In Unreal Editor | UE での操作 |

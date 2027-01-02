@@ -107,6 +107,7 @@ function Assert-ReviewedSamplePaths([string[]] $Entries) {
              $entry -cnotmatch '^Content/Skyloom/Maps/L_SkyloomRelay\.umap$' -and
              $entry -cnotmatch '^MDHarborDocs/(?:Skyloom|SkyloomEngineering|Workshop)/(?:spec\.json|Sheets/[\p{L}\p{N}_][\p{L}\p{N}_. -]*\.md|Attachments/(?:[\p{L}\p{N}_][\p{L}\p{N}_. -]*\.png|Counter\.(?:ja|en)\.mp4))$' -and
              $entry -cnotmatch '^Docs/(?:[\p{L}\p{N}_-]+/)*[\p{L}\p{N}_][\p{L}\p{N}_. -]*\.(?:md|png)$' -and
+             $entry -cne 'Docs/Showcase/MDHarbor-agent.en.mp4' -and
              $entry -cnotmatch '^Docs/Showcase/MDHarbor\.(?:ja|en)\.(?:gif|mp4)$') -or
             $entry -ceq $developmentGuide -or !$tree.ContainsKey($entry) -or !$reviewed.Add($entry)) {
             throw 'Invalid, missing or duplicate entry in the reviewed sample payload.'
