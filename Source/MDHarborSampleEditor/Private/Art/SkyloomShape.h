@@ -34,7 +34,6 @@ namespace Skyloom
 		constexpr uint32 Lime = 0xc6e86d;
 		constexpr uint32 Leaf = 0x3a9c73;
 		constexpr uint32 Pine = 0x217768;
-		constexpr uint32 Lavender = 0xb189ec;
 	}
 
 	/** Make a point in the XY plane from an angle in degrees. */
@@ -63,8 +62,8 @@ namespace Skyloom
 		/** Add a centered rectangular prism. Size is the full length of each axis. */
 		void Box(FVector Center, FVector Size, uint32 RGB, FRotator Rotation = FRotator::ZeroRotator);
 
-		/** Taper a rod along an arbitrary axis. Set one radius to zero for a cone. */
-		void Rod(FVector Start, FVector End, double RadiusA, double RadiusB, uint32 RGB, int32 Sides = 10, bool bCap = true);
+		/** Taper a capped rod along an arbitrary axis. Set one radius to zero for a cone. */
+		void Rod(FVector Start, FVector End, double RadiusA, double RadiusB, uint32 RGB, int32 Sides = 10);
 
 		/** A capped vertical disc, specified by its lower surface and height. */
 		void Disc(FVector Base, double Radius, double Height, uint32 RGB, int32 Sides = 24);

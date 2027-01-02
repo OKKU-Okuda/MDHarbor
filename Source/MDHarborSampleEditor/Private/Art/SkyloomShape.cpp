@@ -85,7 +85,7 @@ namespace Skyloom
 	}
 
 	/** Use a stable basis even for a rod parallel to the up vector. */
-	void FShape::Rod(FVector Start, FVector End, double RadiusA, double RadiusB, uint32 RGB, int32 Sides, bool bCap)
+	void FShape::Rod(FVector Start, FVector End, double RadiusA, double RadiusB, uint32 RGB, int32 Sides)
 	{
 		const FVector W = (End - Start).GetSafeNormal();
 		if (W.IsNearlyZero() || Sides < 3)
@@ -109,11 +109,11 @@ namespace Skyloom
 			const FVector C = End + S * RadiusB;
 			const FVector D = End + R * RadiusB;
 			Quad(A, B, C, D, RGB);
-			if (bCap && RadiusA > 0.)
+			if (RadiusA > 0.)
 			{
 				Tri(Start, B, A, RGB);
 			}
-			if (bCap && RadiusB > 0.)
+			if (RadiusB > 0.)
 			{
 				Tri(End, D, C, RGB);
 			}

@@ -2,7 +2,6 @@
 #include "Authoring/SkyloomCatalog.h"
 
 #include "Art/SkyloomShape.h"
-#include "AssetCompilingManager.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Authoring/SkyloomAuthoringLog.h"
 #include "Engine/StaticMesh.h"

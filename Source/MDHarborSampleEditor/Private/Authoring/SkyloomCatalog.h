@@ -4,8 +4,6 @@
 #include "CoreMinimal.h"
 #include "UObject/StrongObjectPtr.h"
 
-class UBlueprint;
-class UMaterial;
 class UStaticMesh;
 
 namespace Skyloom
