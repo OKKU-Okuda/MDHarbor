@@ -1,5 +1,5 @@
 name = "md_patch"
-description = "仕様が確定した機械的な修正、既存形式に沿う単純なテスト追加"
+description = "仕様・用語が確定したコードや文書の定型修正、既存形式に沿う単純なテスト追加"
 model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 developer_instructions = """
