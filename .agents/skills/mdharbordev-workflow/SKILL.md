@@ -9,7 +9,7 @@ description: MDHarbor と Skyloom Relay のビルド、UE Automation、MCP 往�
 
 [作業ルール](../../../AGENTS.md)の初期確認はメインが作業場所ごとに一度行う。新しい環境では [設定例](../../../.codex/config.example.toml) をローカルの `.codex/config.toml` に統合する。既存の同名キーは更新し、権限と接続先を維持する。信頼した作業ツリーの新規チャットで [役割](../../../.codex/agents/) を確認する。
 
-独立して進められる作業は [分担手順](references/delegation.md) に従う。役割を選ぶ前、修正を差し戻すときに該当箇所を読む。
+独立して進められる作業は [分担手順](references/delegation.md) に従う。最初に担当範囲と試験・レビューの順序を決める。追加依頼は同じ担当を続ける条件を確認する。
 
 ## 実装
 
