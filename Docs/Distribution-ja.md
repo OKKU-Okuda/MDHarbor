@@ -4,11 +4,13 @@
 
 ## 配布するものを選ぶ
 
+[ダウンロード一覧](../README_ja.md#mdharbor-を導入する)で、対応するエディタのビルド ID と ZIP の名前を確認できます。
+
 | 目的 | 推奨する配布物 | 展開したときの入口 |
 | --- | --- | --- |
-| 対応する Win64 エディタですぐ試す | `MDHarbor-0.7.1-UE5.9-Win64.zip` | `MDHarbor/MDHarbor.uplugin` |
-| 既存のUE 5.9 C++プロジェクトで使う | `MDHarbor-0.7.1-source.zip` | `MDHarbor/MDHarbor.uplugin` |
-| アセット連携や見たまま編集を試す | `MDHarborSample-0.7.1-UE5.9-source.zip` | `MDHarborSample/.agents/skills/mdharbordev-workflow/scripts/Start-Skyloom.bat` |
+| 対応する Win64 エディタですぐ試す | ビルド済みプラグイン（Win64） | `MDHarbor/MDHarbor.uplugin` |
+| 既存のUE 5.9 C++プロジェクトで使う | プラグインのソース | `MDHarbor/MDHarbor.uplugin` |
+| アセット連携や見たまま編集を試す | サンプルのソース（プラグイン同梱） | `MDHarborSample/.agents/skills/mdharbordev-workflow/scripts/Start-Skyloom.bat` |
 | ソースと作り方を調べる | 同じサンプルZIP | `Source/`、`MDHarborDocs/`、`.agents/skills/mdharbordev-workflow/scripts/` |
 
 サンプルとプラグインのソース版には UE 5.9 と C++ のビルド環境が必要です。サンプルにはプラグインが入っています。既存のプロジェクトに導入する場合は、エディタを閉じてから `Plugins` に展開し、`Plugins/MDHarbor/MDHarbor.uplugin` があることを確認します。
@@ -32,16 +34,20 @@
 
 変更をレビューしてコミットした後、差分のないリポジトリのルートで PowerShell を開きます。配布 ZIP には Git の履歴が含まれません。タグを付ける前に `git ls-tree -r --name-only HEAD` でも公開範囲を確認してください。ZIP から除外したファイルも、コミットに含まれていればタグから参照できます。
 
-初回公開では、公開用コミットに親がなく、連絡先が非公開の GitHub 用アドレスであることも確認します。以後のリリースでは1行目を省略し、毎回2行目で配布対象とコミットを照合します。
+リポジトリで版を上げるときは、まず `Plugins/MDHarbor/MDHarbor.uplugin` の `VersionName` と整数の `Version` を更新します。次に下の `Sync-ReleaseVersion.ps1` に `-Apply` を付けて、プロジェクト設定、変更履歴の表題、日英の README を同期します。ビルド済み版の対象が変わる場合は、検証した `BuildId` を `-EditorBuild` に渡します。変更履歴の本文を追記し、差分をレビューしてコミットしたら、次のコマンドで検査します。
 
 ```powershell
-& .\.agents\skills\mdharbordev-workflow\scripts\Development\Test-Workspace.ps1 -InitialRelease
+& .\.agents\skills\mdharbordev-workflow\scripts\Development\Test-Workspace.ps1
+& .\.agents\skills\mdharbordev-workflow\scripts\Distribution\Sync-ReleaseVersion.ps1
+& .\.agents\skills\mdharbordev-workflow\scripts\Tests\Distribution\Test-ReadmeLinks.ps1
 & .\.agents\skills\mdharbordev-workflow\scripts\Tests\Distribution\Test-ReleaseArchives.ps1 -TreeOnly
 $plugin = & .\.agents\skills\mdharbordev-workflow\scripts\Distribution\New-SourceArchive.ps1 -OutputDirectory .\Packages
 $sample = & .\.agents\skills\mdharbordev-workflow\scripts\Distribution\New-SampleArchive.ps1 -ArchivePath $plugin.archive -OutputDirectory .\Packages
 $sample | Select-Object version, files, pluginFiles, assets, verified
+& .\.agents\skills\mdharbordev-workflow\scripts\Tests\Distribution\Test-ReadmeLinks.ps1 -SampleArchivePath $sample.archive
 $release = './.agents/skills/mdharbordev-workflow/scripts/Distribution'
 $binary = & "$release/New-BinaryArchive.ps1" -BuildRoot D:\MDHarborBuild -ArchivePath $plugin.archive -OutputDirectory ./Packages
+& "$release/Sync-ReleaseVersion.ps1" -EditorBuild $binary.editorBuild
 & "$release/New-ReleaseDraft.ps1" -Directory ./Packages
 ```
 

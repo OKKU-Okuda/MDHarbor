@@ -35,15 +35,12 @@ jobs:
         run: |
           $project = & "$env:SCRIPTS/Development/Test-Workspace.ps1"
           $project | Select-Object Project, Engine, Plugin, Commit
-          $version = $project.Plugin
-          $heading = Get-Content -LiteralPath Plugins/MDHarbor/CHANGELOG.md -Encoding UTF8 -TotalCount 1
-          if ($heading -cne "# MDHarbor $version") { throw 'Update the plugin changelog heading.' }
-          foreach ($guide in 'README.md', 'README_ja.md') {
-            $body = Get-Content -LiteralPath "Plugins/MDHarbor/$guide" -Raw -Encoding UTF8
-            if (!$body.Contains("MDHarbor-$version-source.zip") -or
-                !$body.Contains("MDHarbor-$version-UE$($project.Engine)-Win64.zip")) {
-              throw "Review the release filenames in $guide."
-            }
+          foreach ($path in 'Distribution/Sync-ReleaseVersion', 'Tests/Distribution/Test-ReadmeLinks',
+                            'Tests/Distribution/Test-ReleaseVersion', 'Tests/Distribution/Test-ReadmeLinkChecks',
+                            '../../mdharbordev-github/scripts/Test-GitHubWorkflow') {
+            $result = & "$env:SCRIPTS/$path.ps1"
+            if ($result.passed -isnot [bool] -or !$result.passed) { throw "$path failed." }
+            $result | Format-List
           }
 
       - name: Inspect committed files and test release path handling

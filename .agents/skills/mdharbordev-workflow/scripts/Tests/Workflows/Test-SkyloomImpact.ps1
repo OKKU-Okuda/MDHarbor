@@ -229,20 +229,89 @@ try {
     $distribution = & $runner -Changed -PlanOnly -ChangedPaths "$scripts/Distribution/New-SampleArchive.ps1" 6>$null
     $archiveChecks = "$scripts/Tests/Distribution/Test-ReleaseArchives.ps1"
     Assert-ImpactCheck (!$distribution.processes -and
+        ($distribution.impact.archives -join ',') -ceq 'SampleSource' -and
         @($distribution.impact.checks -clike "$scripts/Tests/Distribution/Test-ReleasePaths.ps1*").Count -eq 1 -and
         @($distribution.impact.checks -clike "$archiveChecks -TreeOnly*").Count -eq 1 -and
         @($distribution.impact.checks -clike "$archiveChecks -Directory *<verified package directory>*").Count -eq 1) `
         'A sample archive change omitted path, source tree or packaged archive verification.'
 
+    $readmeImage = 'Docs/Images/Sheet-en.png'
+    $payloadPath = "$scripts/Distribution/SamplePayload.txt"
+    $withoutPayload = & $runner -Changed -PlanOnly -ChangedPaths $readmeImage 6>$null
+    Assert-ImpactCheck (($withoutPayload.impact.archives -join ',') -ceq 'SampleSource' -and
+        @($withoutPayload.impact.checks -clike "$archiveChecks -TreeOnly*").Count -eq 1) `
+        'Missing sample manifest did not retain sample ZIP and committed tree review.'
+    Write-ImpactFixture $payloadPath ([IO.File]::ReadAllText((Join-Path $root $payloadPath), $utf8))
+
+    $allArchives = 'PluginSource,PluginWin64,SampleSource'
+    $archiveCases = @(
+        @{ path = 'README.md'; archives = 'SampleSource' }
+        @{ path = 'Plugins/MDHarbor/README_ja.md'; archives = $allArchives }
+        @{ path = 'Docs/Distribution-ja.md'; archives = 'SampleSource' }
+        @{ path = $readmeImage; archives = 'SampleSource' }
+        @{ path = 'Docs/Images/Unreviewed.png'; archives = '' }
+        @{ path = 'Plugins/MDHarbor/.gitignore'; archives = 'PluginSource,SampleSource' }
+        @{ path = 'Plugins/MDHarbor/.gitattributes'; archives = $allArchives }
+        @{ path = 'Plugins/MDHarbor/.github/ISSUE_TEMPLATE/bug_report.md'; archives = '' }
+        @{ path = 'MDHarborDocs/.mdharbor_templates/Specs/GameFeature.json'; archives = 'SampleSource' }
+        @{ path = "$scripts/Distribution/New-SourceArchive.ps1"; archives = $allArchives }
+        @{ path = "$scripts/Distribution/New-BinaryArchive.ps1"; archives = 'PluginWin64' }
+        @{ path = "$scripts/Distribution/New-ReleaseDraft.ps1"; archives = '' }
+        @{ path = "$scripts/Tests/Distribution/Test-SourceArchive.ps1"; archives = 'SampleSource' }
+        @{ path = $payloadPath; archives = 'SampleSource' }
+        @{ path = $gameplayPath; archives = 'SampleSource' }
+        @{ path = $sheetPath; archives = 'SampleSource' }
+    )
+    foreach ($case in $archiveCases) {
+        $packagePlan = & $runner -Changed -PlanOnly -ChangedPaths $case.path 6>$null
+        $reason = $packagePlan.impact.reasons[0]
+        Assert-ImpactCheck (($packagePlan.impact.archives -join ',') -ceq $case.archives -and
+            ($reason.archives -join ',') -ceq $case.archives -and $reason.archiveReason) `
+            "Unexpected archive selection for $($case.path): $($packagePlan.impact.archives -join ',')."
+    }
+
+    $readmePlan = & $runner -Changed -PlanOnly -ChangedPaths 'README.md','Docs/Distribution-ja.md',$readmeImage 6>$null
+    $readmeLinks = "$scripts/Tests/Distribution/Test-ReadmeLinks.ps1"
+    $versionCheck = "$scripts/Distribution/Sync-ReleaseVersion.ps1"
+    Assert-ImpactCheck (!$readmePlan.processes -and ($readmePlan.impact.archives -join ',') -ceq 'SampleSource' -and
+        @($readmePlan.impact.checks -clike "$readmeLinks*").Count -eq 1 -and
+        @($readmePlan.impact.checks -clike "$versionCheck*").Count -eq 1) `
+        'README and download documentation lost their separate link or version checks.'
+    $linksOnly = & $runner -Changed -PlanOnly -ChangedPaths 'Docs/Distribution-ja.md',$readmeImage 6>$null
+    Assert-ImpactCheck (!$linksOnly.processes -and @($linksOnly.impact.checks -clike "$readmeLinks*").Count -eq 1 -and
+        !@($linksOnly.impact.checks -clike "$versionCheck*").Count) 'Download documentation omitted link verification.'
+    foreach ($path in 'Config/DefaultGame.ini', 'Plugins/MDHarbor/MDHarbor.uplugin', 'Plugins/MDHarbor/CHANGELOG.md') {
+        $versionPlan = & $runner -Changed -PlanOnly -ChangedPaths $path 6>$null
+        Assert-ImpactCheck (@($versionPlan.impact.checks -clike "$versionCheck*").Count -eq 1) "Release version check missing for $path."
+    }
+    $unreviewed = & $runner -Changed -PlanOnly -ChangedPaths 'Docs/Images/Unreviewed.png' 6>$null
+    Assert-ImpactCheck (@($unreviewed.impact.checks -clike "$archiveChecks -TreeOnly*").Count -eq 1 -and
+        !@($unreviewed.impact.checks -clike "$archiveChecks -Directory*").Count) `
+        'An unlisted image needs a committed tree check without a packaged archive comparison.'
+
+    $github = '.agents/skills/mdharbordev-github/scripts'
+    $githubPaths = @('.github/workflows/checks.yml', '.github/workflows/verify-release.yml',
+        "$github/Test-GitHubRepository.ps1", "$github/Test-GitHubChecks.ps1", "$github/Test-PublishedRelease.ps1")
+    foreach ($path in $githubPaths + @('.agents/skills/mdharbordev-github-visual-qa/references/preview.png',
+        '.agents/skills/mdharbordev-first-visit/references/index.json', '.agents/skills/mdharbordev-workflow/references/sample.ini')) {
+        $githubPlan = & $runner -Changed -PlanOnly -ChangedPaths $path 6>$null
+        Assert-ImpactCheck (!$githubPlan.processes -and !$githubPlan.impact.archives.Count -and
+            !@($githubPlan.impact.checks -clike "$archiveChecks*").Count -and
+            ($path -cnotin $githubPaths -or @($githubPlan.impact.checks -clike "$github/Test-GitHubWorkflow.ps1*").Count -eq 1)) `
+            "A GitHub-only edit scheduled an unrelated package or UE check: $path"
+    }
+
     $mixed = & $runner -Changed -PlanOnly -ChangedPaths $gameplayPath,$storagePath -Repeat 2
     $union = @(($game.expected + $storage.expected) | Sort-Object -Unique)
     Assert-ImpactCheck (($mixed.expected -join "`n") -ceq ($union -join "`n") -and !$mixed.nullRhi -and
-        $mixed.processes -eq (2 * ([int]$mixed.play + 1)) -and !$mixed.impact.fallback) `
+        $mixed.processes -eq (2 * ([int]$mixed.play + 1)) -and !$mixed.impact.fallback -and
+        ($mixed.impact.archives -join ',') -ceq $allArchives) `
         'A mixed change did not merge distinct tests into one automation worker per repeat.'
 
     $all = & $runner -PlanOnly -Suite Automation -IncludePlugin
     $unknown = & $runner -Changed -PlanOnly -ChangedPaths 'Experimental/Unclassified.cpp'
     Assert-ImpactCheck ($unknown.impact.fallback -and $unknown.play -and
+        ($unknown.impact.archives -join ',') -ceq $allArchives -and
         ($unknown.expected -join "`n") -ceq ($all.expected -join "`n") -and $unknown.processes -eq 2) `
         'An unknown source path omitted required automation or standalone play.'
 
@@ -254,7 +323,8 @@ try {
     Assert-ImpactCheck ($catalog.processes -eq 0 -and ($catalog.impact.checks -join ' ') -match 'Compile-Localization\.ps1 -Check') `
         'A localization catalog edit omitted its compiler check or scheduled UE.'
     $empty = & $runner -Changed -PlanOnly -ChangedPaths @()
-    Assert-ImpactCheck ($empty.processes -eq 0 -and !$empty.impact.paths.Count) 'An empty explicit change list scheduled UE.'
+    Assert-ImpactCheck ($empty.processes -eq 0 -and !$empty.impact.paths.Count -and !$empty.impact.archives.Count) `
+        'An empty explicit change list scheduled UE or ZIPs.'
     $zeroRun = & $runner -Changed -ChangedPaths 'Docs/Verification-ja.md' 6>$null
     Assert-ImpactCheck ($zeroRun.status -ceq 'NoUESelected' -and $zeroRun.tests -eq 0 -and $null -eq $zeroRun.passed) `
         'A zero-process plan did not report the absence of UE results.'

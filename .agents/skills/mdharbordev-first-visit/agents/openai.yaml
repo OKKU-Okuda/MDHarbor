@@ -1,0 +1,6 @@
+interface:
+  display_name: "MDHarbor 初見レビュー"
+  short_description: "導入を検討する人の視点で、最初の成功までに迷う箇所と改善案をまとめる"
+  default_prompt: "$mdharbordev-first-visit を使い、初めて MDHarbor を見る人が導入に迷う点を優先順にレビューして。"
+policy:
+  allow_implicit_invocation: true

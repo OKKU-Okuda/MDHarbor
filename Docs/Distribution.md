@@ -4,11 +4,13 @@
 
 ## Choose a package
 
+See the [download table](../README.md#install-mdharbor) for the editor build ID and exact ZIP filenames.
+
 | Goal | Archive | Entry point |
 | --- | --- | --- |
-| Use a matching Win64 editor build | `MDHarbor-0.7.1-UE5.9-Win64.zip` | `MDHarbor/MDHarbor.uplugin` |
-| Install in an existing UE 5.9 C++ project | `MDHarbor-0.7.1-source.zip` | `MDHarbor/MDHarbor.uplugin` |
-| Explore the editor with a playable game | `MDHarborSample-0.7.1-UE5.9-source.zip` | Follow the [English launch steps](../README.md#open-the-project) in `MDHarborSample/README.md`. |
+| Use a matching Win64 editor build | Prebuilt plugin for Win64 | `MDHarbor/MDHarbor.uplugin` |
+| Install in an existing UE 5.9 C++ project | Plugin source | `MDHarbor/MDHarbor.uplugin` |
+| Explore the editor with a playable game | Sample source with plugin | Follow the [English launch steps](../README.md#open-the-project) in `MDHarborSample/README.md`. |
 | Study how the art, level and documents were made | The sample archive | `Source/`, `MDHarborDocs/` and `.agents/skills/mdharbordev-workflow/scripts/` |
 
 The source packages require UE 5.9 and a C++ toolchain. The sample already includes the plugin. For an existing project, close the editor and extract the plugin so the descriptor is at `Plugins/MDHarbor/MDHarbor.uplugin`.
@@ -32,16 +34,20 @@ The [reviewed payload list](../.agents/skills/mdharbordev-workflow/scripts/Distr
 
 Use PowerShell at the root of the clean, committed sample repository. A downloaded ZIP has no Git history. Before tagging a release, review `git ls-tree -r --name-only HEAD` as well. The tag exposes the whole commit, including files omitted from the ZIPs.
 
-For the first public snapshot, verify that the commit has no parent and uses a GitHub noreply address. Skip the first command on subsequent releases. Run the second command on every release to compare tracked paths with the approved list.
+To bump a release in the repository, edit `VersionName` and the integer `Version` in `Plugins/MDHarbor/MDHarbor.uplugin`. Run `Sync-ReleaseVersion.ps1` below with `-Apply` to update project settings, the changelog title and both pairs of English and Japanese READMEs. If the target editor changes, pass its verified `BuildId` via `-EditorBuild`. Write the changelog entry, review and commit the changes, then run these checks.
 
 ```powershell
-& .\.agents\skills\mdharbordev-workflow\scripts\Development\Test-Workspace.ps1 -InitialRelease
+& .\.agents\skills\mdharbordev-workflow\scripts\Development\Test-Workspace.ps1
+& .\.agents\skills\mdharbordev-workflow\scripts\Distribution\Sync-ReleaseVersion.ps1
+& .\.agents\skills\mdharbordev-workflow\scripts\Tests\Distribution\Test-ReadmeLinks.ps1
 & .\.agents\skills\mdharbordev-workflow\scripts\Tests\Distribution\Test-ReleaseArchives.ps1 -TreeOnly
 $plugin = & .\.agents\skills\mdharbordev-workflow\scripts\Distribution\New-SourceArchive.ps1 -OutputDirectory .\Packages
 $sample = & .\.agents\skills\mdharbordev-workflow\scripts\Distribution\New-SampleArchive.ps1 -ArchivePath $plugin.archive -OutputDirectory .\Packages
 $sample | Select-Object version, files, pluginFiles, assets, verified
+& .\.agents\skills\mdharbordev-workflow\scripts\Tests\Distribution\Test-ReadmeLinks.ps1 -SampleArchivePath $sample.archive
 $release = './.agents/skills/mdharbordev-workflow/scripts/Distribution'
 $binary = & "$release/New-BinaryArchive.ps1" -BuildRoot D:\MDHarborBuild -ArchivePath $plugin.archive -OutputDirectory ./Packages
+& "$release/Sync-ReleaseVersion.ps1" -EditorBuild $binary.editorBuild
 & "$release/New-ReleaseDraft.ps1" -Directory ./Packages
 ```
 

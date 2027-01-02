@@ -1,0 +1,6 @@
+interface:
+  display_name: "MDHarbor GitHub 表示確認"
+  short_description: "GitHub 実表示で日英の導線、動画の挙動、配布物の見分けやすさを確認"
+  default_prompt: "$mdharbordev-github-visual-qa を使い、GitHub 上の日英 README と Releases の表示を確認して。"
+policy:
+  allow_implicit_invocation: true

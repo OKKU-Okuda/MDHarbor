@@ -35,7 +35,7 @@ C++、試験コード、ログ、翻訳を変更する前に [実装規約](refe
 $dev = './.agents/skills/mdharbordev-workflow/scripts'
 $plan = & "$dev/Test-Skyloom.ps1" -Changed -PlanOnly
 $plan | Select-Object processes,play,withoutFixture,@{n='count';e={$_.expected.Count}}
-$plan.impact | Select-Object fallback,checks
+$plan.impact | Select-Object fallback,checks,archives
 ```
 
 - コミット後は計画と実行の両方に `-BaseRef` で作業前の HEAD を渡す。個別の計画比較は `foreach` で `-ChangedPaths` を1パスずつ渡し、同じシェルで `expected` と選択理由を照合する。結合した実行と区別する。
@@ -55,6 +55,11 @@ $plan.impact | Select-Object fallback,checks
 ## Perforce の再現試験
 
 P4 の自動確認・同期・除外規則を変更したら [mdharbordev-perforce](../mdharbordev-perforce/SKILL.md) を使う。日常は Quick で8件をまとめて試し、公開前は Full で CRLF と LF の隔離デポも検証する。通常の `Test-Skyloom.ps1 -Suite Full` には実デポ試験を含めない。
+
+## GitHub と配布物
+
+- README や配布案内は `& "$dev/Tests/Distribution/Test-ReadmeLinks.ps1"` でローカル参照と見出しを調べる。`-SampleArchivePath` を指定するとサンプル ZIP 内も確認できる。版とリンク先の同期は [配布レビュー](../mdharbordev-release-review/SKILL.md) に従う。
+- PR・Actions・公開済み配布物の照合は [GitHub 運用](../mdharbordev-github/SKILL.md)、日英ページや動画の実表示は [GitHub 表示確認](../mdharbordev-github-visual-qa/SKILL.md)、初めて使う人の導入判断は [初見レビュー](../mdharbordev-first-visit/SKILL.md) を使う。
 
 ## 配布前
 
