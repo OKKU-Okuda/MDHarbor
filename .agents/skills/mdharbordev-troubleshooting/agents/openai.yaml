@@ -1,4 +1,4 @@
 interface:
   display_name: "MDHarbor トラブル対応"
-  short_description: "過去のトラブル一覧を参照し、再現条件と復旧手順を絞り込む"
+  short_description: "分野別の事例から再現条件と復旧手順を調べ、再発試験を記録・再確認する"
   default_prompt: "$mdharbordev-troubleshooting を使い、症状を最小の操作で再現し、安全な復旧と再発試験を選んで。遅延が続くときは計測箇所も絞って。"

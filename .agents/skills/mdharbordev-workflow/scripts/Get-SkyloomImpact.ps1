@@ -552,12 +552,13 @@ function Get-SkyloomPathRule {
         }
     }
 
-    if ($Path -match '^(?:AGENTS|CLAUDE|Docs/CodingStandards|Docs/Verification-ja)\.md$|^\.codex/(?:agents/|config\.example\.toml$)' -or
+    $troubleshooting = $Path -match '^Docs/Troubleshooting(?:-ja|/[^/]+)\.md$'
+    if ($troubleshooting -or $Path -match '^(?:AGENTS|CLAUDE|Docs/CodingStandards|Docs/Verification-ja)\.md$|^\.codex/(?:agents/|config\.example\.toml$)' -or
         $Path -match '^\.agents/skills/mdharbordev-[^/]+/(?:SKILL\.md|agents/openai\.yaml|references/.+\.md|scripts/Tests/Workflows/Test-DevelopmentRules\.ps1)$') {
         $check = @($check) + "$scripts/Tests/Workflows/Test-DevelopmentRules.ps1"
     }
 
-    if ($Path -match '^(?:Plugins/MDHarbor/)?README(?:_ja)?\.md$|^Docs/(?:Distribution(?:-ja)?\.md$|Images/|Showcase/)|^Plugins/MDHarbor/(?:Docs/Images/|Resources/Icon128\.png$)|^MDHarborSample\.png$') {
+    if ($troubleshooting -or $Path -match '^(?:Plugins/MDHarbor/)?README(?:_ja)?\.md$|^Docs/(?:Distribution(?:-ja)?\.md$|Images/|Showcase/)|^Plugins/MDHarbor/(?:Docs/Images/|Resources/Icon128\.png$)|^MDHarborSample\.png$') {
         $check = @($check) + $readmeLinks
     }
     if ($Path -match '^(?:(?:Plugins/MDHarbor/)?README(?:_ja)?\.md|Plugins/MDHarbor/(?:MDHarbor\.uplugin|CHANGELOG\.md)|Config/DefaultGame\.ini)$') {

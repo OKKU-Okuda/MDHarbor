@@ -119,12 +119,7 @@ MDHarborDocs/Workshop/spec.json
 Docs/Distribution-ja.md
 Docs/Distribution.md
 Docs/Images/Beacon-ja.png
-Docs/Images/Courier.png
 Docs/Images/EdgeIcons.png
-Docs/Images/Play-en.png
-Docs/Images/Play-ja.png
-Docs/Images/Sheet-en.png
-Docs/Images/Sheet-ja.png
 Docs/Images/Updates-en.png
 Docs/Images/Updates-ja.png
 Docs/Showcase/MDHarbor.en.gif
@@ -133,5 +128,14 @@ Docs/Showcase/MDHarbor.ja.gif
 Docs/Showcase/MDHarbor.ja.mp4
 Docs/Showcase/README.md
 Docs/Troubleshooting-ja.md
+Docs/Troubleshooting/Build.md
+Docs/Troubleshooting/Diagrams.md
+Docs/Troubleshooting/Distribution.md
+Docs/Troubleshooting/Documents.md
+Docs/Troubleshooting/Editing.md
+Docs/Troubleshooting/Mcp.md
+Docs/Troubleshooting/References.md
+Docs/Troubleshooting/SourceControl.md
+Docs/Troubleshooting/Tables.md
 Docs/Verification-ja.md
 Docs/Verification.md
