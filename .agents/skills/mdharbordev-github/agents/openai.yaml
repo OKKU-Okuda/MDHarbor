@@ -1,0 +1,6 @@
+interface:
+  display_name: "MDHarbor GitHub 運用"
+  short_description: "保護された main、PR のチェック、公開タグと配布物の整合性を確認"
+  default_prompt: "$mdharbordev-github を使い、GitHub の公開先とチェック結果を確認し、依頼の範囲で更新して。"
+policy:
+  allow_implicit_invocation: true

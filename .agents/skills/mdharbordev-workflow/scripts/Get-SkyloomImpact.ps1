@@ -67,11 +67,9 @@ function Get-SkyloomGitChangedPaths {
 }
 
 <#
- @brief Read registrations from an ordinary source file or test directory inside this checkout.
+ @brief Find an ordinary file or directory without following reparse points inside the checkout.
 #>
-function Get-SkyloomImpactTestNames {
-    param([string] $Root, [string] $Path, [switch] $Directory)
-
+function Get-SkyloomImpactItem([string] $Root, [string] $Path) {
     $node = Get-Item -LiteralPath $Root -Force
     foreach ($part in $Path.Split('/')) {
         if ($node.Attributes -band [IO.FileAttributes]::ReparsePoint -or $node -isnot [IO.DirectoryInfo]) {
@@ -84,6 +82,16 @@ function Get-SkyloomImpactTestNames {
         }
     }
     if ($node.Attributes -band [IO.FileAttributes]::ReparsePoint) { return }
+    return $node
+}
+
+<#
+ @brief Read registrations from an ordinary source file or test directory inside this checkout.
+#>
+function Get-SkyloomImpactTestNames {
+    param([string] $Root, [string] $Path, [switch] $Directory)
+
+    $node = Get-SkyloomImpactItem $Root $Path
     if ($Directory -and $node -is [IO.DirectoryInfo]) {
         foreach ($file in Get-ChildItem -LiteralPath $node.FullName -File -Filter '*.cpp') {
             if (!($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
@@ -92,6 +100,70 @@ function Get-SkyloomImpactTestNames {
         }
     } elseif (!$Directory -and $node -is [IO.FileInfo]) {
         Get-SkyloomRegisteredNames $node.FullName
+    }
+}
+
+<#
+ @brief Identify ZIP inputs independently from the UE test rules.
+#>
+function Get-SkyloomArchiveRule {
+    param([string] $Path, [string] $PayloadPath, [string] $ReviewedRoots, $SamplePayload)
+
+    $archives = @('PluginSource', 'PluginWin64', 'SampleSource')
+    $sample = @('SampleSource')
+    # Match the explicit project inputs in New-SampleArchive alongside its reviewed payload list.
+    $projectSource = '^Source/(?:MDHarborSample(?:Editor)?\.Target\.cs|(?<module>MDHarborSample(?:Editor|Tests)?)/\k<module>\.Build\.cs|MDHarborSample(?:Editor|Tests)?/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:h|cpp))$'
+    $sampleLocalization = '^Content/Localization/SkyloomRelay/(?:(?:de|en|es|fr|ja|ko|pt-BR|zh-Hans)/SkyloomRelay\.locres|SkyloomRelay\.locmeta)$'
+    $librarySettings = '^MDHarborDocs/(?:\.gitignore|p4ignore\.txt|\.mdharbor_templates/(?:Specs/GameFeature|Sheets/ImplementationNotes)\.json)$'
+    $workflowScripts = '^\.agents/skills/mdharbordev-workflow/scripts/(?:Start-Skyloom\.bat|Test-Skyloom(?:Links)?\.ps1|Get-SkyloomImpact\.ps1|' +
+        'Verification/MDHarborCheckPacing\.ps1|Tests/Distribution/(?:Resolve-MDHarborReleasePath|Test-SourceArchive)\.ps1|Distribution/(?:New-SampleArchive\.ps1|SamplePayload\.txt))$'
+
+    switch -CaseSensitive -Regex ($Path) {
+        '^Plugins/MDHarbor/(?:\.github/|Resources/ThirdParty/mermaid/|(?:Binaries|Intermediate|Saved|DerivedDataCache)/)' {
+            return @{ archives = @(); reason = 'The plugin archive attributes exclude this path.' }
+        }
+        '^Plugins/MDHarbor/\.gitignore$' {
+            return @{ archives = @('PluginSource', 'SampleSource'); reason = 'The sample embeds the source ZIP, and Win64 omits this Git file.' }
+        }
+        '^Plugins/MDHarbor/|^\.agents/skills/mdharbordev-workflow/scripts/Distribution/New-SourceArchive\.ps1$' {
+            return @{ archives = $archives; reason = 'The plugin source ZIP supplies the plugin payload for Win64 and the sample.' }
+        }
+        '^\.agents/skills/mdharbordev-workflow/scripts/Distribution/New-BinaryArchive\.ps1$' {
+            return @{ archives = @('PluginWin64'); reason = 'This script builds the Win64 ZIP from the source ZIP.' }
+        }
+        '^\.agents/skills/mdharbordev-workflow/scripts/Start-Skyloom\.ps1$' {
+            return @{ archives = @('PluginWin64', 'SampleSource'); reason = 'The sample includes this launcher, and the Win64 build uses it to locate UE.' }
+        }
+        '^(?:README(?:_ja)?\.md|PROJECT_OVERVIEW\.md|LICENSE|THIRD_PARTY_NOTICES\.md|\.git(?:ignore|attributes)|MDHarborSample\.(?:uproject|png)|Config/Default(?:Engine|Game|Input|Editor)\.ini)$' {
+            return @{ archives = $sample; reason = 'This file is a required input to the sample ZIP.' }
+        }
+        ($projectSource + '|' + $sampleLocalization) {
+            return @{ archives = $sample; reason = 'The sample ZIP includes this project source or localization resource.' }
+        }
+        ($librarySettings + '|' + $workflowScripts) {
+            return @{ archives = $sample; reason = 'The sample ZIP includes this reviewed setting, packaging input or workflow script.' }
+        }
+        $ReviewedRoots {
+            if ($null -eq $SamplePayload) {
+                return @{ archives = $sample; reason = "Verify sample ZIP membership because $PayloadPath is missing or invalid."; checkTree = $true }
+            }
+            if ($SamplePayload.Contains($Path)) {
+                return @{ archives = $sample; reason = "This sample ZIP member is listed in $PayloadPath." }
+            }
+            return @{ archives = @(); reason = "This path is outside $PayloadPath. Review the committed tree before changing the sample ZIP."; checkTree = $true }
+        }
+        '^\.agents/skills/mdharbordev-workflow/scripts/Distribution/(?:New-ReleaseDraft|Sync-ReleaseVersion)\.ps1$' {
+            return @{ archives = @(); reason = 'This tool verifies or prepares a release without writing the ZIPs.' }
+        }
+        '^\.agents/skills/mdharbordev-workflow/scripts/Distribution/' {
+            return @{ archives = $archives; reason = 'Review the ZIP inputs for this unclassified packaging tool.'; checkTree = $true }
+        }
+        '^\.(?:agents|claude|codex|github)/|^(?:AGENTS|CLAUDE)\.md$' {
+            return @{ archives = @(); reason = 'This repository file is outside the curated ZIP inputs.' }
+        }
+        default {
+            return @{ archives = $archives; reason = 'Archive membership could not be classified. Review all ZIP inputs.'; checkTree = $true }
+        }
     }
 }
 
@@ -113,6 +185,9 @@ function Get-SkyloomPathRule {
     $releaseCheck = "$scripts/Tests/Distribution/Test-ReleasePaths.ps1",
         "$scripts/Tests/Distribution/Test-ReleaseArchives.ps1 -TreeOnly",
         "$scripts/Tests/Distribution/Test-ReleaseArchives.ps1 -Directory <verified package directory>"
+    $readmeLinks = "$scripts/Tests/Distribution/Test-ReadmeLinks.ps1"
+    $releaseVersion = "$scripts/Distribution/Sync-ReleaseVersion.ps1"
+    $githubWorkflow = '.agents/skills/mdharbordev-github/scripts/Test-GitHubWorkflow.ps1'
     $pieCheck = "$scripts/Test-Skyloom.ps1 -Tests MDHarbor.Slate.EditorLanguage -RealPIE"
     $publishedCheck = "$scripts/Test-Skyloom.ps1 -Tests MDHarbor.Slate.PublishedSheets"
     $liveCheck = "$scripts/Verification/Invoke-MDHarborLiveChecks.ps1 -Suite"
@@ -125,6 +200,30 @@ function Get-SkyloomPathRule {
     $fallback = $false
 
     switch -Regex ($Path) {
+        '^(?:Plugins/MDHarbor/)?\.github/|^\.agents/skills/mdharbordev-github/' {
+            $reason = 'Repository and GitHub automation checks run outside UE.'
+            $check = $githubWorkflow
+            break
+        }
+        '^\.agents/skills/mdharbordev-(?:github-visual-qa|first-visit)/' {
+            $reason = 'GitHub presentation and first-visit checks run outside UE.'
+            $check = $readmeLinks
+            break
+        }
+        '^\.agents/skills/mdharbordev-workflow/scripts/(?:Distribution/Sync-ReleaseVersion\.ps1|Tests/(?:Distribution/Test-ReleaseVersion\.ps1|Fixtures/ReleaseVersion/))' {
+            $reason = 'Release version and filename synchronization checks.'
+            $check = $releaseVersion, "$scripts/Tests/Distribution/Test-ReleaseVersion.ps1"
+            break
+        }
+        '^\.agents/skills/mdharbordev-workflow/scripts/Tests/(?:Distribution/Test-ReadmeLink(?:s|Checks)\.ps1|Fixtures/ReadmeLinks/)' {
+            $reason = 'README link validation and fixture checks.'
+            $check = $readmeLinks, "$scripts/Tests/Distribution/Test-ReadmeLinkChecks.ps1"
+            break
+        }
+        '^(?:Plugins/MDHarbor/Resources/Icon128|MDHarborSample)\.png$' {
+            $reason = 'Project or plugin artwork linked from the documentation.'
+            break
+        }
         '^Plugins/MDHarbor/Source/MDHarborTests/Private/Support/MDHarborShowcase(?:Capture|Hover|Links)\.(cpp|h)$' {
             $reason = 'These steps require an isolated Showcase run with the verified local Mermaid renderer.'
             $check = $showcase
@@ -310,7 +409,7 @@ function Get-SkyloomPathRule {
             $check = @($localeCheck, $pieCheck)
             break
         }
-        '\.(cpp|cc|cxx|c|h|hpp|inl|cs|ini|uproject|uplugin|uasset|umap)$|^(Config|Plugins/MDHarbor/Config)/|^\.gitmodules$' {
+        '^(?!\.agents/skills/mdharbordev-[^/]+/).*\.(cpp|cc|cxx|c|h|hpp|inl|cs|ini|uproject|uplugin|uasset|umap)$|^(Config|Plugins/MDHarbor/Config)/|^\.gitmodules$' {
             $reason = 'Shared or unclassified code, assets or engine configuration.'
             $fallback = $true
             break
@@ -348,8 +447,8 @@ function Get-SkyloomPathRule {
             $check = $localeCheck
             break
         }
-        '^\.agents/skills/mdharbordev-workflow/scripts/(Distribution/|Tests/Distribution/)|^\.github/workflows/' {
-            $reason = 'Distribution scripts, payload or CI workflow.'
+        '^\.agents/skills/mdharbordev-workflow/scripts/(Distribution/|Tests/Distribution/)' {
+            $reason = 'Distribution scripts or payload.'
             $check = $releaseCheck
             break
         }
@@ -416,6 +515,11 @@ function Get-SkyloomPathRule {
             $check = "$scripts/Tests/Installation/Test-Installers.ps1"
             break
         }
+        '^\.agents/skills/mdharbordev-[^/]+/' {
+            $reason = 'Development skill files run outside the ordinary UE automation workers.'
+            $check = 'Review the changed skill and run its focused checks with the supported tools.'
+            break
+        }
         '\.(md|rst|txt)$|^(Docs|Plugins/MDHarbor/Docs)/.*\.(png|jpg|jpeg|webp|gif|svg|mp4|webm|pdf)$|^(LICENSE|Plugins/MDHarbor/LICENSE)$' {
             $reason = 'Documentation; review the changed content and links.'
             break
@@ -433,6 +537,12 @@ function Get-SkyloomPathRule {
     if ($fallback) {
         $tests = 'MDHarbor.', 'MDHarborSample.'
         $play = $true
+    }
+    if ($Path -match '^(?:Plugins/MDHarbor/)?README(?:_ja)?\.md$|^Docs/(?:Distribution(?:-ja)?\.md$|Images/|Showcase/)|^Plugins/MDHarbor/(?:Docs/Images/|Resources/Icon128\.png$)|^MDHarborSample\.png$') {
+        $check = @($check) + $readmeLinks
+    }
+    if ($Path -match '^(?:(?:Plugins/MDHarbor/)?README(?:_ja)?\.md|Plugins/MDHarbor/(?:MDHarbor\.uplugin|CHANGELOG\.md)|Config/DefaultGame\.ini)$') {
+        $check = @($check) + $releaseVersion
     }
     return @{ reason = $reason; selectors = @($tests); checks = @($check | Where-Object { $_ }); play = $play; capture = $capture; fallback = $fallback }
 }
@@ -459,17 +569,48 @@ function Get-SkyloomImpact {
     }
     [string[]]$orderedPaths = @($paths)
     [Array]::Sort($orderedPaths, [StringComparer]::Ordinal)
+
+    # The checked-in manifest remains available in an extracted sample without Git.
+    $payloadPath = '.agents/skills/mdharbordev-workflow/scripts/Distribution/SamplePayload.txt'
+    $reviewedRoots = '^(?:Docs|MDHarborDocs|Content/Skyloom)/'
+    $samplePayload = $null
+    if ($orderedPaths -cmatch $reviewedRoots) {
+        try {
+            $file = Get-SkyloomImpactItem $Root $payloadPath
+            if ($file -is [IO.FileInfo]) {
+                $reviewed = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+                foreach ($member in [IO.File]::ReadAllLines($file.FullName, [Text.UTF8Encoding]::new($false, $true))) {
+                    if ($member -cnotmatch $reviewedRoots -or !$reviewed.Add($member)) {
+                        throw 'Invalid sample payload list.'
+                    }
+                }
+                if ($reviewed.Count) { $samplePayload = $reviewed }
+            }
+        } catch {
+            # The path rules select the sample and a tree check when membership is uncertain.
+        }
+    }
+
     $reasons = [Collections.Generic.List[object]]::new()
     $selectors = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $checks = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $archives = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $play = $false
     $capture = $false
     $fallback = $false
     foreach ($path in $orderedPaths) {
         $rule = Get-SkyloomPathRule $Root $path
+        $archiveRule = Get-SkyloomArchiveRule $path $payloadPath $reviewedRoots $samplePayload
         foreach ($selector in $rule.selectors) { [void]$selectors.Add($selector) }
         foreach ($check in $rule.checks) { [void]$checks.Add($check) }
-        $reasons.Add([pscustomobject]@{ path = $path; reason = $rule.reason; selectors = $rule.selectors; play = $rule.play; capture = $rule.capture })
+        foreach ($archive in $archiveRule.archives) { [void]$archives.Add($archive) }
+        if ($archiveRule['checkTree']) {
+            [void]$checks.Add('.agents/skills/mdharbordev-workflow/scripts/Tests/Distribution/Test-ReleaseArchives.ps1 -TreeOnly')
+        }
+        $reasons.Add([pscustomobject]@{
+            path = $path; reason = $rule.reason; selectors = $rule.selectors; play = $rule.play; capture = $rule.capture
+            archives = $archiveRule.archives; archiveReason = $archiveRule.reason
+        })
         $play = $play -or $rule.play
         $capture = $capture -or $rule.capture
         $fallback = $fallback -or $rule.fallback
@@ -519,6 +660,7 @@ function Get-SkyloomImpact {
     [pscustomobject]@{
         source = $source; baseRef = $BaseRef; paths = $orderedPaths; reasons = $reasons.ToArray()
         selectors = @($distinct | Sort-Object); checks = @($followUps | Sort-Object)
+        archives = @('PluginSource', 'PluginWin64', 'SampleSource' | Where-Object { $archives.Contains($_) })
         play = $play; capture = $capture; captureSheets = $renderSheets; fallback = $fallback
     }
 }
