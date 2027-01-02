@@ -26,7 +26,7 @@
 - MCP の自動起動設定や AI クライアントごとの個人設定は ZIP に含めません。
 - SVGはUEの着色用の白い形状を保持し、ブラウザ表示ではスタイル指定で色を変えます。[Edgeの実表示一覧](Images/EdgeIcons.png) で錨、太字、本を含む全95点を確認できます。プラグイン一覧には[128ピクセルのアイコン](../Plugins/MDHarbor/Resources/Icon128.png)を使います。
 
-サンプルのゲーム素材、シート、添付、`Docs` 以下の資料は [SamplePayload.txt](../.agents/skills/mdharbordev-workflow/scripts/Distribution/SamplePayload.txt) に記載したファイルだけを入れます。`Docs/`、`MDHarborDocs/`、`Content/Skyloom/` に一覧外のファイルをコミットすると、許可済みのライブラリ設定とテンプレートを除き、公開前検査が失敗します。個人用メモや作業中の素材は `.local/` に置いてください。配布対象を増やしたら内容と由来を確認し、一覧に追加します。Windows用の `Start-Skyloom.bat` はZIPでもCRLFになります。
+サンプルのゲーム素材、シート、添付、`Docs` 以下の資料は [SamplePayload.txt](../.agents/skills/mdharbordev-workflow/scripts/Distribution/SamplePayload.txt) に記載したファイルだけを入れます。`Docs/`、`MDHarborDocs/`、`Content/Skyloom/` に一覧外のファイルをコミットすると、許可済みのライブラリ設定、テンプレート、開発用の `Docs/CodingStandards.md` を除き、公開前検査が失敗します。コーディング規約は開発専用スキルを参照するため、Git だけで公開します。個人用メモや作業中の素材は `.local/` に置いてください。配布対象を増やしたら内容と由来を確認し、一覧に追加します。Windows用の `Start-Skyloom.bat` はZIPでもCRLFになります。
 
 リポジトリとサンプル ZIP の `Docs/Showcase` に[操作デモとチャプター](Showcase/README.md)を収録しています。プラグイン単体に動画やゲームは含めません。Windows がダウンロードしたファイルの実行を制限する場合は、[ZIP の検証](Verification-ja.md)と内容の確認を先に行ってください。実行ポリシーを変更せず、手動でもビルドできます。
 

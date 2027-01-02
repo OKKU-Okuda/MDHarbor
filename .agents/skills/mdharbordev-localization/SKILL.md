@@ -5,7 +5,7 @@ description: MDHarbor の UI 原文や翻訳を変更する。LOCTEXT、8 言語
 
 # UI・文書・識別子を分ける
 
-[翻訳手順](../../../Plugins/MDHarbor/Docs/ja/Localization.md) と対象モジュールの `.Build.cs` を確認する。MDHarbor の UI は英語原文の `FText`。利用者の Markdown、言語別シート、反射名、MCP 引数、コマンド名、構文記号、プロジェクトの設定キーは別に扱う。サンプルゲームの字幕は `Source/MDHarborSample/Private/UI/RelayCaptions.cpp` とサンプル側の翻訳経路を確認する。
+[翻訳手順](../../../Plugins/MDHarbor/Docs/ja/Localization.md) と [コーディング規約](../../../Docs/CodingStandards.md) を確認する。MDHarbor の UI は英語原文の `FText`。利用者の Markdown、言語別シート、反射名、MCP 引数、コマンド名、構文記号、プロジェクトの設定キーは別に扱う。サンプルゲームの字幕は `Source/MDHarborSample/Private/UI/RelayCaptions.cpp` とサンプル側の翻訳経路を確認する。
 
 ## 文言変更
 

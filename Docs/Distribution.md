@@ -30,7 +30,7 @@ The repository and sample ZIP include a [walkthrough with chapters](Showcase/REA
 
 ## Build local archives
 
-The [reviewed payload list](../.agents/skills/mdharbordev-workflow/scripts/Distribution/SamplePayload.txt) selects the game assets, sheets, attachments and files under `Docs`. The release check rejects committed files under `Docs/`, `MDHarborDocs/` or `Content/Skyloom/` that are missing from this list, except for approved library settings and templates. Keep working images and private notes under `.local/`. Review each file and its provenance before adding a new entry. The Windows launcher uses CRLF in the archive.
+The [reviewed payload list](../.agents/skills/mdharbordev-workflow/scripts/Distribution/SamplePayload.txt) selects the game assets, sheets, attachments and files under `Docs`. The release check rejects committed files under `Docs/`, `MDHarborDocs/` or `Content/Skyloom/` that are missing from this list, except for approved library settings, templates and the development guide `Docs/CodingStandards.md`. The guide links to development skills and stays in Git only. Keep working images and private notes under `.local/`. Review each file and its provenance before adding a new entry. The Windows launcher uses CRLF in the archive.
 
 Use PowerShell at the root of the clean, committed sample repository. A downloaded ZIP has no Git history. Before tagging a release, review `git ls-tree -r --name-only HEAD` as well. The tag exposes the whole commit, including files omitted from the ZIPs.
 

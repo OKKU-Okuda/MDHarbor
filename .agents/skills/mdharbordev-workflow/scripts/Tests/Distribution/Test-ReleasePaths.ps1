@@ -89,6 +89,9 @@ $hidden = 'MDHarborDocs/Workshop/Sheets/.hidden.md'
 $cases = @(
     Test-ReleasePathCase 'reviewed list only'
     Test-ReleasePathCase 'known settings' -Extra $settings
+    Test-ReleasePathCase 'development guide in Git' -Extra 'Docs/CodingStandards.md'
+    Test-ReleasePathCase 'development guide in ZIP' -Extra 'Docs/CodingStandards.md' -Listed 'Docs/CodingStandards.md' -Expected $invalid
+    Test-ReleasePathCase 'private guide variant' -Extra 'Docs/CodingStandards.local.md' -Expected $unlisted
     Test-ReleasePathCase 'shared examples' -Extra '.codex/config.example.toml','.codex/agents/md_visual_impl.toml'
     Test-ReleasePathCase 'bounded edits and log summaries' -Extra '.codex/agents/md_patch.toml','.codex/agents/md_results.toml'
     Test-ReleasePathCase 'private variant of a shared role' -Extra '.codex/agents/md_results_local.toml' -Expected $private

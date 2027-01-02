@@ -5,7 +5,7 @@ description: MDHarbor のスラッシュコマンド、コード言語、ライ�
 
 # 拡張の境界を決める
 
-[公開 API](../../../Plugins/MDHarbor/Source/MDHarbor/Public/Extensions/MDHarborExtensions.h) と [拡張例](../../../Plugins/MDHarbor/Docs/ja/Extending.md) を先に読む。実装するモジュールの `.Build.cs` と記述子を確認し、プラグインの配布物にサンプル型への依存を持ち込まない。拡張からホストの Private ヘッダを参照しない。
+[公開 API](../../../Plugins/MDHarbor/Source/MDHarbor/Public/Extensions/MDHarborExtensions.h) と [拡張例](../../../Plugins/MDHarbor/Docs/ja/Extending.md) を先に読む。[コーディング規約](../../../Docs/CodingStandards.md) を適用する。拡張からホストの Private ヘッダを参照しない。
 
 | 目的 | 入口と契約 |
 | --- | --- |
@@ -20,4 +20,4 @@ description: MDHarbor のスラッシュコマンド、コード言語、ライ�
 
 ## 確認
 
-`MDHarbor.Extensions.` に、重複 ID・エイリアス、対象外の編集面、無効化中の原文、古いプレビューの通知、反映失敗時の復元から該当するケースを加える。検証で `SetEnabled` を使う際は `bRemember=false` とし、前の有効状態を戻す。表示ラベルは共通テーマとローカライズ手順を使い、外部 Markdown リーダーでの意味も説明する。 [差分の計画](../mdharbordev-workflow/SKILL.md#検証を選ぶ) と照合し、登録と解除の両方を同じ起動で確認する。ログは拡張専用カテゴリを宣言し、`LogTemp` を使わない。
+`MDHarbor.Extensions.` に、重複 ID・エイリアス、対象外の編集面、無効化中の原文、古いプレビューの通知、反映失敗時の復元から該当するケースを加える。検証で `SetEnabled` を使う際は `bRemember=false` とし、前の有効状態を戻す。表示ラベルは共通テーマとローカライズ手順を使い、外部 Markdown リーダーでの意味も説明する。 [差分の計画](../mdharbordev-workflow/SKILL.md#検証を選ぶ) と照合し、登録と解除の両方を同じ起動で確認する。
