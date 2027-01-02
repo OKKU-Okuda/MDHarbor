@@ -281,7 +281,7 @@ bool SMDHarborMarkdownEditor::ResolveTableSort(int32 Index, bool bApply)
 		ChangeTableSort(Index, {});
 		return true;
 	}
-	if (bReadOnly || bMinimumMode || bEmbeddedPreview || !IsTableSortable(Index))
+	if (bReadOnly || bMinimumMode || !IsTableSortable(Index))
 	{
 		return false;
 	}
@@ -354,7 +354,7 @@ TSharedRef<SWidget> SMDHarborMarkdownEditor::BuildTableSortControls(int32 Index)
 		];
 	};
 	Add(false);
-	if (!bReadOnly && !bMinimumMode && !bEmbeddedPreview)
+	if (!bReadOnly && !bMinimumMode)
 	{
 		Add(true);
 	}

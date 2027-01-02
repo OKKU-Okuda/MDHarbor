@@ -132,17 +132,6 @@ namespace MDHarborMarkdown
 		return UnescapeHtmlText(BackgroundColor).TrimStartAndEnd();
 	}
 
-	/** Read an optional per-cell text alignment. */
-	static FString ExtractHtmlTableCellAlignment(const FString& TagText)
-	{
-		FString Alignment = ExtractHtmlAttributeValue(TagText, TEXT("align"));
-		if (Alignment.IsEmpty())
-		{
-			Alignment = ExtractTableCellAlignmentFromStyle(ExtractHtmlAttributeValue(TagText, TEXT("style")));
-		}
-		return Alignment.IsEmpty() ? FString() : NormalizeTextAlignment(Alignment);
-	}
-
 	/** Recover explicit column widths from the colgroup. */
 	static TArray<int32> ExtractHtmlTableColumnWidths(const FString& Html)
 	{

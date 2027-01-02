@@ -34,7 +34,6 @@ FSlateFontInfo SMDHarborMarkdownEditor::BodyFont() const
 /** Connect document events and assemble the scrollable editing surface. */
 void SMDHarborMarkdownEditor::Construct(const FArguments& InArgs)
 {
-	bEmbeddedPreview = InArgs._EmbeddedPreview;
 	// Inline editors and table cells share their layout, but providers can opt into them independently.
 	CommandScope = InArgs._TableCellEditor ? EMDHarborCommandScope::Cell
 		: InArgs._MinimumMode ? EMDHarborCommandScope::Inline : EMDHarborCommandScope::Document;
@@ -81,7 +80,7 @@ void SMDHarborMarkdownEditor::Construct(const FArguments& InArgs)
 		}
 	});
 
-	if (bMinimumMode || bEmbeddedPreview)
+	if (bMinimumMode)
 	{
 		ChildSlot
 		[
@@ -373,20 +372,6 @@ void SMDHarborMarkdownEditor::RebuildBlockList()
 		if (PendingFocusEditableTextBox.IsValid() || PendingFocusMultiLineTextBox.IsValid())
 		{
 			RegisterActiveTimer(0.0f, FWidgetActiveTimerDelegate::CreateSP(this, &SMDHarborMarkdownEditor::FocusPendingTextBox));
-		}
-		return;
-	}
-
-	if (bEmbeddedPreview)
-	{
-		for (int32 BlockIndex = 0; BlockIndex < Blocks.Num(); ++BlockIndex)
-		{
-			TSharedRef<SWidget> BlockWidget = BuildBlockWidget(BlockIndex);
-			BlockWidgetsByIndex[BlockIndex] = BlockWidget;
-			BlockList->AddSlot()
-			[
-				BlockWidget
-			];
 		}
 		return;
 	}

@@ -6,7 +6,6 @@
 #include "Algo/AllOf.h"
 #include "Framework/Text/ITextLayoutMarshaller.h"
 #include "Markdown/MDHarborCodeBlockTypes.h"
-#include "String/LineEndings.h"
 #include "String/ParseLines.h"
 #include "UI/Controls/SMDHarborIcon.h"
 #include "UI/Controls/SMDHarborTextBox.h"
@@ -136,7 +135,7 @@ namespace MDHarborMarkdownEditorTable
 		return bFound;
 	}
 
-	/** Identify syntax requiring the cell's block-aware editing surface. */
+	/** Identify syntax requiring block-aware cell preview. */
 	static bool IsBlockMarkdownLine(const FString& TrimmedLine)
 	{
 		return TrimmedLine.StartsWith(TEXT("!["), ESearchCase::CaseSensitive)
@@ -145,7 +144,6 @@ namespace MDHarborMarkdownEditorTable
 			|| TrimmedLine.StartsWith(TEXT("- "), ESearchCase::CaseSensitive)
 			|| TrimmedLine.StartsWith(TEXT("* "), ESearchCase::CaseSensitive)
 			|| TrimmedLine.StartsWith(TEXT("+ "), ESearchCase::CaseSensitive)
-			|| TrimmedLine.StartsWith(TEXT("- ["), ESearchCase::CaseSensitive)
 			|| TrimmedLine.StartsWith(TEXT("```"), ESearchCase::CaseSensitive)
 			|| TrimmedLine.StartsWith(TEXT("~~~"), ESearchCase::CaseSensitive)
 			|| TrimmedLine.StartsWith(TEXT(">"), ESearchCase::CaseSensitive)
@@ -153,22 +151,6 @@ namespace MDHarborMarkdownEditorTable
 			|| TrimmedLine.StartsWith(TEXT(":::note"), ESearchCase::IgnoreCase)
 			|| TrimmedLine.StartsWith(TEXT("<details"), ESearchCase::IgnoreCase)
 			|| IsNumberedListLine(TrimmedLine);
-	}
-
-	/** Decide whether a cell needs multiline or structured Markdown editing. */
-	static bool ShouldUseRawTableCellMarkdownEditor(const FString& CellText)
-	{
-		if (CellText.Contains(TEXT("\n")) || CellText.Contains(TEXT("\r")))
-		{
-			return true;
-		}
-		if (IsBlockMarkdownLine(CellText.TrimStartAndEnd()))
-		{
-			return true;
-		}
-		TArray<FTableCellImageReference> ImageReferences;
-		ExtractInlineImageReferences(CellText, ImageReferences);
-		return !ImageReferences.IsEmpty();
 	}
 
 	/** Match preview task markers to the plugin palette without constructing a disabled input. */
@@ -544,19 +526,6 @@ TSharedRef<SWidget> SMDHarborMarkdownEditor::BuildTableCellMarkdownPreview(const
 	return PreviewList;
 }
 
-/** Check whether this cell contains multiline content or block Markdown. */
-bool SMDHarborMarkdownEditor::ShouldEditTableCellAsRawMarkdown(int32 BlockIndex, int32 RowIndex, int32 ColumnIndex) const
-{
-	if (!Blocks.IsValidIndex(BlockIndex)
-		|| !Blocks[BlockIndex].TableRows.IsValidIndex(RowIndex)
-		|| !Blocks[BlockIndex].TableRows[RowIndex].IsValidIndex(ColumnIndex))
-	{
-		return false;
-	}
-
-	return MDHarborMarkdownEditorTable::ShouldUseRawTableCellMarkdownEditor(Blocks[BlockIndex].TableRows[RowIndex][ColumnIndex]);
-}
-
 /** Check whether the cell should display literal code fences while editing. */
 bool SMDHarborMarkdownEditor::ShouldEditTableCellAsPlainRawMarkdown(int32 BlockIndex, int32 RowIndex, int32 ColumnIndex) const
 {
@@ -568,52 +537,4 @@ bool SMDHarborMarkdownEditor::ShouldEditTableCellAsPlainRawMarkdown(int32 BlockI
 	}
 
 	return MDHarborMarkdownEditorTable::ContainsCodeFence(Blocks[BlockIndex].TableRows[RowIndex][ColumnIndex]);
-}
-
-/** Recognize a typed list marker and rebuild the cell with the caret after it. */
-bool SMDHarborMarkdownEditor::TryApplyTableCellMarkdownShortcut(int32 BlockIndex, int32 RowIndex, int32 ColumnIndex, const FString& Text)
-{
-	if (bReadOnly
-		|| !Blocks.IsValidIndex(BlockIndex)
-		|| !Blocks[BlockIndex].TableRows.IsValidIndex(RowIndex)
-		|| !Blocks[BlockIndex].TableRows[RowIndex].IsValidIndex(ColumnIndex))
-	{
-		return false;
-	}
-
-	const FString NormalizedText = UE::String::FromHostLineEndings(Text);
-	FString Replacement;
-	if (NormalizedText == TEXT("* "))
-	{
-		Replacement = TEXT("- ");
-	}
-	else if (NormalizedText == TEXT("- ") || NormalizedText == TEXT("1. "))
-	{
-		Replacement = NormalizedText;
-	}
-	else if (NormalizedText.EndsWith(TEXT("\n* ")))
-	{
-		Replacement = NormalizedText.LeftChop(2) + TEXT("- ");
-	}
-	else if (NormalizedText.EndsWith(TEXT("\n- ")) || NormalizedText.EndsWith(TEXT("\n1. ")))
-	{
-		Replacement = NormalizedText;
-	}
-	else
-	{
-		return false;
-	}
-
-	Blocks[BlockIndex].TableRows[RowIndex][ColumnIndex] = Replacement;
-	CloseSlashCommandMenu();
-	MarkEditingBlock(BlockIndex, 0, RowIndex, ColumnIndex);
-	PendingFocusBlockIndex = BlockIndex;
-	PendingFocusLineIndex = 0;
-	PendingFocusRowIndex = RowIndex;
-	PendingFocusColumnIndex = ColumnIndex;
-	PendingFocusCursorOffset = Replacement.Len();
-	bPendingFocusAtEnd = false;
-	RebuildBlockList();
-	NotifyMarkdownChanged(BlockIndex);
-	return true;
 }

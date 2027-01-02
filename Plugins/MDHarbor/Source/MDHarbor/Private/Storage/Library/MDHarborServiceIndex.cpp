@@ -18,14 +18,7 @@ namespace MDHarborServiceIndexPrivate
 	static TSharedPtr<FJsonObject> SummaryToJson(const FMDHarborSpecSummary& Summary)
 	{
 		TSharedPtr<FJsonObject> Object = MakeShared<FJsonObject>();
-		Object->SetStringField(TEXT("id"), Summary.Id);
-		Object->SetStringField(TEXT("title"), Summary.Title);
-		Object->SetStringField(TEXT("folderPath"), Summary.FolderPath);
-		Object->SetStringField(TEXT("status"), Summary.Status);
-		Object->SetStringField(TEXT("owner"), Summary.Owner);
-		Object->SetArrayField(TEXT("tags"), MDHarborJson::StringArrayToJson(Summary.Tags));
-		Object->SetStringField(TEXT("updatedAt"), Summary.UpdatedAt);
-		Object->SetNumberField(TEXT("order"), Summary.Order);
+		MDHarborJson::WriteSummaryFields(*Object, Summary);
 		Object->SetNumberField(TEXT("sheetCount"), Summary.SheetCount);
 		Object->SetNumberField(TEXT("assetCount"), Summary.AssetCount);
 		Object->SetNumberField(TEXT("attachmentCount"), Summary.AttachmentCount);
@@ -37,14 +30,7 @@ namespace MDHarborServiceIndexPrivate
 	static FMDHarborSpecSummary JsonToSummary(const TSharedPtr<FJsonObject>& Object)
 	{
 		FMDHarborSpecSummary Summary;
-		Summary.Id = MDHarborJson::GetStringField(Object, TEXT("id"));
-		Summary.Title = MDHarborJson::GetStringField(Object, TEXT("title"));
-		Summary.FolderPath = MDHarborJson::GetStringField(Object, TEXT("folderPath"));
-		Summary.Status = MDHarborJson::GetStringField(Object, TEXT("status"), TEXT("Draft"));
-		Summary.Owner = MDHarborJson::GetStringField(Object, TEXT("owner"));
-		Summary.Tags = MDHarborJson::JsonToStringArray(Object, TEXT("tags"));
-		Summary.UpdatedAt = MDHarborJson::GetStringField(Object, TEXT("updatedAt"));
-		Summary.Order = MDHarborJson::GetIntField(Object, TEXT("order"));
+		MDHarborJson::ReadSummaryFields(Object, Summary);
 		Summary.SheetCount = MDHarborJson::GetIntField(Object, TEXT("sheetCount"));
 		Summary.AssetCount = MDHarborJson::GetIntField(Object, TEXT("assetCount"));
 		Summary.AttachmentCount = MDHarborJson::GetIntField(Object, TEXT("attachmentCount"));

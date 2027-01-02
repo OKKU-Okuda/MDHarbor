@@ -132,18 +132,6 @@ namespace MDHarborMarkdownEditorTable
 	}
 }
 
-/** Return a constrained stored width or zero for automatic sizing. */
-int32 SMDHarborMarkdownEditor::GetTableColumnWidth(int32 BlockIndex, int32 ColumnIndex) const
-{
-	if (!Blocks.IsValidIndex(BlockIndex) || !Blocks[BlockIndex].TableColumnWidths.IsValidIndex(ColumnIndex))
-	{
-		return 0;
-	}
-	return Blocks[BlockIndex].TableColumnWidths[ColumnIndex] > 0
-		? FMath::Clamp(Blocks[BlockIndex].TableColumnWidths[ColumnIndex], FMDHarborTableLayout::MinContent, FMDHarborTableLayout::MaxContent)
-		: 0;
-}
-
 /** Measure natural column widths once per grid rebuild. */
 void SMDHarborMarkdownEditor::PrepareTableLayout(int32 BlockIndex)
 {

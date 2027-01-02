@@ -326,6 +326,18 @@ namespace MDHarborReflection
 		return true;
 	}
 
+	/** Resolve a live selection before enumerating its members or a function's parameters. */
+	static bool SelectedOwner(const UObject* Object, FInfo& Owner, const UStruct*& Type, FText& Error)
+	{
+		Error = FText::GetEmpty();
+		if (!CanInspect() || !IsValid(Object))
+		{
+			Error = LOCTEXT("UnavailableObject", "The selected object is no longer available for inspection.");
+			return false;
+		}
+		return LoadedOwner(Object, Owner, Type, Error);
+	}
+
 	/** Look up exactly one canonical path. Never load an arbitrary string or follow a redirector. */
 	static EResolution OpenOwner(const FString& Input, bool bMembers, FInfo& Owner, const UStruct*& Type, FText& Error, bool bAllowLoad)
 	{
@@ -739,15 +751,9 @@ bool FMDHarborReflection::ListLoadedMembers(const UObject* Object, TArray<FMDHar
 {
 	using namespace MDHarborReflection;
 	Out.Reset();
-	Error = FText::GetEmpty();
-	if (!CanInspect() || !IsValid(Object))
-	{
-		Error = LOCTEXT("UnavailableObject", "The selected object is no longer available for inspection.");
-		return false;
-	}
 	FInfo Owner;
 	const UStruct* Type = nullptr;
-	if (!LoadedOwner(Object, Owner, Type, Error))
+	if (!SelectedOwner(Object, Owner, Type, Error))
 	{
 		return false;
 	}
@@ -781,15 +787,9 @@ bool FMDHarborReflection::ListLoadedParameters(const UObject* Object, const FStr
 {
 	using namespace MDHarborReflection;
 	Out.Reset();
-	Error = FText::GetEmpty();
-	if (!CanInspect() || !IsValid(Object))
-	{
-		Error = LOCTEXT("UnavailableObject", "The selected object is no longer available for inspection.");
-		return false;
-	}
 	FInfo Owner;
 	const UStruct* Type = nullptr;
-	if (!LoadedOwner(Object, Owner, Type, Error))
+	if (!SelectedOwner(Object, Owner, Type, Error))
 	{
 		return false;
 	}

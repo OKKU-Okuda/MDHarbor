@@ -12,7 +12,7 @@
 /** A range ending at the very beginning of the next paragraph does not include that paragraph. */
 bool SMDHarborMarkdownEditor::SpacingTargets(int32& First, int32& Last) const
 {
-	if (bReadOnly || HasTableRange() || bEmbeddedPreview)
+	if (bReadOnly || HasTableRange())
 	{
 		return false;
 	}

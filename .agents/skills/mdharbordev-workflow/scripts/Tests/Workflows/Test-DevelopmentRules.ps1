@@ -19,6 +19,7 @@ $standards = 'Docs/CodingStandards.md'
 $delegation = "$workflow/references/delegation.md"
 $verification = "$workflow/references/verification.md"
 $editor = "$workflow/references/editor.md"
+$index = 'Docs/Troubleshooting-ja.md'
 
 # Check actual Markdown destinations so a mention inside a code example cannot satisfy a required link.
 $required = @{
@@ -26,8 +27,16 @@ $required = @{
     "$workflow/SKILL.md" = @($standards, $api, $delegation, $verification, $editor)
     $api = @($standards)
     $standards = @('.agents/skills/mdharbordev-localization/SKILL.md')
+    '.agents/skills/mdharbordev-troubleshooting/SKILL.md' = @($index)
 }
-$documents = @('AGENTS.md', 'CLAUDE.md', $standards)
+$documents = @('AGENTS.md', 'CLAUDE.md', $standards, $index)
+
+# Every topic must be reachable from the index, even before it has been staged.
+$topics = Resolve-MDHarborReleasePath (Join-Path $root 'Docs/Troubleshooting')
+$required[$index] = @(foreach ($file in Get-ChildItem -LiteralPath $topics -File -Filter '*.md') {
+    "Docs/Troubleshooting/$($file.Name)"
+})
+if (!$required[$index].Count) { throw 'Missing troubleshooting topics.' }
 $skills = Resolve-MDHarborReleasePath (Join-Path $root '.agents/skills')
 foreach ($folder in Get-ChildItem -LiteralPath $skills -Directory -Filter 'mdharbordev-*') {
     if ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Redirected skill: $($folder.Name)" }

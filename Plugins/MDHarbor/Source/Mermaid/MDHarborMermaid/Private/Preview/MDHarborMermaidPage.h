@@ -12,7 +12,7 @@ struct MDHARBORMERMAID_API FMDHarborMermaidPage
 	static const FString* Bootstrap(FText& OutError);
 	/** Encode one immutable render request, including the selected preview theme. */
 	static FString Command(uint32 Revision, bool bDark, const FString& Source);
-	/** Ignore unrelated or stale browser messages. An empty error means a successful render. */
-	static bool ReadResult(const FString& Message, uint32 Revision, FText& OutError, int32* OutErrorLine = nullptr);
+	/** Leave both outputs untouched for unrelated or stale browser messages. An empty error means a successful render. */
+	static bool ReadResult(const FString& Message, uint32 Revision, FText& OutError, int32& OutErrorLine);
 
 };

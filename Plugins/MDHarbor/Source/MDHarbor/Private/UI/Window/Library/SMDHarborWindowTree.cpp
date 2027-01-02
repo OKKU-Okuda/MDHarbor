@@ -56,7 +56,6 @@ void SMDHarborWindow::ApplySpecRows(TArray<FMDHarborSpecSummary>&& Summaries)
 	}
 
 	RebuildSpecTree();
-	RefreshSpecLinkOptions();
 }
 
 /** Reuse nodes by ID, attach parent folders, sort siblings and prune filtered branches. */
@@ -376,20 +375,6 @@ bool SMDHarborWindow::DoesFolderMatchFilters(const FMDHarborTreeItem& FolderItem
 
 	return FolderItem.Name.Contains(SpecSearchText, ESearchCase::IgnoreCase)
 		|| FolderItem.FolderPath.Contains(SpecSearchText, ESearchCase::IgnoreCase);
-}
-
-/** Refresh available link targets while excluding the current document. */
-void SMDHarborWindow::RefreshSpecLinkOptions()
-{
-	SpecLinkRows.Reset();
-	for (const TSharedPtr<FMDHarborSpecSummary>& Row : AllSpecRows)
-	{
-		if (Row.IsValid() && (!bHasCurrentSpec || Row->Id != CurrentSpec.Id))
-		{
-			SpecLinkRows.Add(Row);
-		}
-	}
-	SelectedSpecLinkOption = SpecLinkRows.Num() > 0 ? SpecLinkRows[0] : nullptr;
 }
 
 /** Refresh matching titles only when the search field changes. */

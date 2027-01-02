@@ -6,6 +6,8 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 #include "Storage/MDHarborFileBatch.h"
 #include "Storage/Drafts/MDHarborDraftRevision.h"
 #include "Support/MDHarborTestStorage.h"
@@ -69,6 +71,87 @@ bool FMDHarborJsonLayoutTest::RunTest(const FString& Parameters)
 	FMDHarborDraft Draft;
 	TestTrue(TEXT("Strings survive a round trip"), Service.LoadDraft(TEXT("Plain"), TEXT("Page"), Draft)
 		&& Draft.DraftText.Equals(Punctuation, ESearchCase::CaseSensitive));
+	return true;
+}
+
+/** Check that the manifest and the private index agree on a document's metadata. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMDHarborManifestAndIndexTest, "MDHarbor.Storage.SourceControl.ManifestAndIndex",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+/** Save an older manifest with extension fields, then read the index while the manifest is unavailable. */
+bool FMDHarborManifestAndIndexTest::RunTest(const FString& Parameters)
+{
+	using namespace MDHarborSourceControlTestsPrivate;
+	MDHarborTests::FStorage Storage;
+	FMDHarborService& Service = Storage.Service;
+	const FString Id = TEXT("Collection/Review");
+	const FString Directory = Storage.Root / Id;
+	const FString ManifestPath = Directory / TEXT("spec.json");
+	const FString Original = TEXT("{\"id\":\"Collection/Review\",\"folderPath\":\"Collection\",\"title\":\"Review\","
+		"\"status\":\"Ready\",\"owner\":\"QA\",\"order\":7,\"tags\":[\"First\",\"QA: [a,b]\"],"
+		"\"documentExtension\":{\"pinned\":true},"
+		"\"sheets\":[{\"id\":\"Overview\",\"title\":\"Overview\",\"path\":\"Overview.md\",\"order\":0}],"
+		"\"assets\":[{\"path\":\"/Game/Examples/Map.Map\",\"note\":\"Old note\",\"assetExtension\":\"Keep case\"}]}");
+	FMDHarborSpec Spec;
+	if (!TestTrue(TEXT("Seed a manifest with extension fields, one attachment and one draft"), Service.EnsureStorage()
+		&& IFileManager::Get().MakeDirectory(*(Directory / TEXT("Attachments")), true)
+		&& FMDHarborFileBatch::WriteText(ManifestPath, Original)
+		&& FMDHarborFileBatch::WriteText(Directory / TEXT("Overview.md"), TEXT("Published"))
+		&& FMDHarborFileBatch::WriteText(Directory / TEXT("Attachments/Notes.txt"), TEXT("Notes"))
+		&& Service.SaveDraft(Id, TEXT("Overview"), TEXT("Published"), TEXT("Draft"), {}, nullptr)
+		&& Service.LoadSpec(Id, Spec) && Spec.Assets.Num() == 1))
+	{
+		return false;
+	}
+
+	Spec.Title = TEXT("Updated Review");
+	Spec.Assets[0].Note = TEXT("Edited note");
+	TSharedPtr<FJsonObject> Manifest;
+	if (!TestTrue(TEXT("Save metadata and parse the persisted manifest"), Service.SaveSpec(Spec)
+		&& FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Read(ManifestPath)), Manifest) && Manifest.IsValid()))
+	{
+		return false;
+	}
+
+	FString SavedId;
+	FString SavedFolder;
+	FString UpdatedAt;
+	TestTrue(TEXT("The manifest stores the document ID, folder and update timestamp"),
+		Manifest->TryGetStringField(TEXT("id"), SavedId) && SavedId == Id
+		&& Manifest->TryGetStringField(TEXT("folderPath"), SavedFolder) && SavedFolder == TEXT("Collection")
+		&& Manifest->TryGetStringField(TEXT("updatedAt"), UpdatedAt) && !UpdatedAt.IsEmpty());
+	const TSharedPtr<FJsonObject>* DocumentExtension = nullptr;
+	bool bPinned = false;
+	TestTrue(TEXT("Preserve unknown document fields and their JSON types"),
+		Manifest->TryGetObjectField(TEXT("documentExtension"), DocumentExtension) && DocumentExtension->IsValid()
+		&& (*DocumentExtension)->TryGetBoolField(TEXT("pinned"), bPinned) && bPinned);
+	const TArray<TSharedPtr<FJsonValue>>* Assets = nullptr;
+	if (TestTrue(TEXT("Keep the asset object in the manifest"), Manifest->TryGetArrayField(TEXT("assets"), Assets)
+		&& Assets->Num() == 1 && (*Assets)[0].IsValid() && (*Assets)[0]->Type == EJson::Object))
+	{
+		const TSharedPtr<FJsonObject>& Asset = (*Assets)[0]->AsObject();
+		FString Extension;
+		FString Note;
+		TestTrue(TEXT("Preserve an unknown asset field while updating its note"), Asset.IsValid()
+			&& Asset->TryGetStringField(TEXT("assetExtension"), Extension) && Extension.Equals(TEXT("Keep case"), ESearchCase::CaseSensitive)
+			&& Asset->TryGetStringField(TEXT("note"), Note) && Note == TEXT("Edited note"));
+	}
+
+	TArray<FMDHarborSpecSummary> Rows;
+	if (!TestTrue(TEXT("Read the generated index even if the manifest cannot be parsed"),
+		FMDHarborFileBatch::WriteText(ManifestPath, TEXT("{")) && Service.LoadSummaries(Rows) && Rows.Num() == 1))
+	{
+		return false;
+	}
+
+	const FMDHarborSpecSummary& Row = Rows[0];
+	TestTrue(TEXT("The cached identity matches the manifest"), Row.Id == Id && Row.FolderPath == TEXT("Collection"));
+	TestTrue(TEXT("The cache keeps the saved title, status, owner, ordered tags and position"), Row.Title == TEXT("Updated Review")
+		&& Row.Status == TEXT("Ready") && Row.Owner == TEXT("QA") && Row.Tags == TArray<FString>{TEXT("First"), TEXT("QA: [a,b]")}
+		&& Row.Order == 7);
+	TestEqual(TEXT("The cached update timestamp matches the manifest"), Row.UpdatedAt, UpdatedAt);
+	TestTrue(TEXT("The cache keeps derived counts and draft state"),
+		Row.SheetCount == 1 && Row.AssetCount == 1 && Row.AttachmentCount == 1 && Row.bHasDraft);
 	return true;
 }
 

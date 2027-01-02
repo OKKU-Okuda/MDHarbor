@@ -6,7 +6,6 @@
 #include "Dom/JsonObject.h"
 #include "UI/Window/SMDHarborWindow.h"
 #include "UI/Workspace/SMDHarborWorkspace.h"
-#include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Input/SSearchBox.h"
 
 /** Publish stable operation names and the sizing limits used by device-free clients. */

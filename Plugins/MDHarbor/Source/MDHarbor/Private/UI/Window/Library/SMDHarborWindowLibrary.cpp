@@ -145,7 +145,7 @@ TSharedRef<SWidget> SMDHarborWindow::BuildSearchOptionsPanel()
 				[
 					SNew(SMDHarborComboButton).Icon(EMDHarborIcon::Tag)
 					.ToolTipText(LOCTEXT("TagSuggestionTooltip", "Filter by an existing tag"))
-					.OnGetMenuContent(this, &SMDHarborWindow::BuildTagSuggestionMenu)
+					.OnGetMenuContent(this, &SMDHarborWindow::BuildTagSuggestionMenu, ETagDestination::Filter)
 				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 5.f)
@@ -199,7 +199,7 @@ TSharedRef<SWidget> SMDHarborWindow::BuildSearchOptionsPanel()
 }
 
 /** Populate tag suggestions only when the popup opens. */
-TSharedRef<SWidget> SMDHarborWindow::BuildTagSuggestionMenu()
+TSharedRef<SWidget> SMDHarborWindow::BuildTagSuggestionMenu(ETagDestination Destination)
 {
 	FMDHarborMenu Menu;
 	TArray<FString> Tags;
@@ -209,13 +209,26 @@ TSharedRef<SWidget> SMDHarborWindow::BuildTagSuggestionMenu()
 	}
 	if (Tags.IsEmpty())
 	{
-		Menu.AddWidget(SNew(STextBlock).Text(LOCTEXT("NoTagSuggestion", "No matching tags"))
+		const FText EmptyText = Destination == ETagDestination::Document
+			? LOCTEXT("NoSpecTagCandidates", "No existing tags")
+			: LOCTEXT("NoTagSuggestion", "No matching tags");
+		Menu.AddWidget(SNew(STextBlock).Text(EmptyText)
 			.Font(MDHarborStyle::Font(10)).ColorAndOpacity(MDHarborStyle::Muted).Margin(FMargin(8.f, 6.f)));
 	}
 	for (const FString& TagValue : Tags)
 	{
 		Menu.Add(EMDHarborIcon::Tag, FText::FromString(TagValue), FText(),
-			FUIAction(FExecuteAction::CreateSPLambda(this, [this, TagValue]() { AddTagFilterToken(TagValue); })));
+			FUIAction(FExecuteAction::CreateSPLambda(this, [this, Destination, TagValue]()
+			{
+				if (Destination == ETagDestination::Document)
+				{
+					AddSpecTag(TagValue);
+				}
+				else
+				{
+					AddTagFilterToken(TagValue);
+				}
+			})));
 	}
 	return Menu.MakeWidget();
 }

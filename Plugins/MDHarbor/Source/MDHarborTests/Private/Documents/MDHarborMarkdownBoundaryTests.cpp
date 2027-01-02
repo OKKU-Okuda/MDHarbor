@@ -4,7 +4,9 @@
 #include "Documents/MDHarborDocument.h"
 #include "Documents/MDHarborFindIndex.h"
 #include "Integrations/MDHarborAssetLinks.h"
+#include "Markdown/MDHarborCodeBlockTypes.h"
 #include "Markdown/MDHarborMarkdown.h"
+#include "Markdown/MDHarborMarkdownCodeBlockUtils.h"
 #include "Misc/AutomationTest.h"
 #include "UI/Editor/SMDHarborMarkdownEditor.h"
 
@@ -32,6 +34,49 @@ bool FMDHarborFenceBoundaryTest::RunTest(const FString& Parameters)
 		&& Blocks[2].LinkTarget == TEXT("md`example") && Blocks[2].Text == Body && Blocks[3].Type == EType::Heading);
 	const TArray<FMDHarborAssetReference> Found = FMDHarborAssetLinks::Parse(Sheet);
 	TestTrue(TEXT("The scanner finds only the active link"), Found.Num() == 1 && Found[0].Start == Blocks[1].SourceStartOffset);
+	return true;
+}
+
+/** Check how fence headers delimit language aliases and optional file names. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMDHarborFenceMetadataTest, "MDHarbor.Markdown.FenceMetadata",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+/** Exercise the same inputs in the editor metadata parser and the language registry. */
+bool FMDHarborFenceMetadataTest::RunTest(const FString& Parameters)
+{
+	using namespace MDHarborMarkdownEditor;
+	/** Hold one JavaScript alias and the file name the editor should show. */
+	struct FFenceCase
+	{
+		const TCHAR* Header;
+		const TCHAR* FileName;
+	};
+	const FFenceCase Cases[] = {
+		{TEXT("  .JS:\"Folder/Entry Point.js\"  "), TEXT("Folder/Entry Point.js")},
+		{TEXT("JS\tfilename='Entry Point.js'"), TEXT("Entry Point.js")},
+		{TEXT("JS file=Entry.js"), TEXT("Entry.js")},
+		{TEXT("JS,filename=Ignored.js"), TEXT("")},
+		{TEXT("JS{filename=Ignored.js}"), TEXT("")},
+		{TEXT("JS:'Unmatched.js\""), TEXT("'Unmatched.js\"")},
+		{TEXT("JS"), TEXT("")}
+	};
+	const FMDHarborCodeBlockTypeRegistry& Registry = FMDHarborCodeBlockTypeRegistry::Get();
+	for (const FFenceCase& Case : Cases)
+	{
+		const FCodeFenceParts Parts = ParseCodeFenceInfo(Case.Header);
+		TestTrue(*FString::Printf(TEXT("Extract lowercase alias for [%s], got [%s]"), Case.Header, *Parts.LanguageId),
+			Parts.LanguageId.Equals(TEXT("js"), ESearchCase::CaseSensitive));
+		TestTrue(*FString::Printf(TEXT("File name for [%s] is [%s], got [%s]"), Case.Header, Case.FileName, *Parts.FileName),
+			Parts.FileName.Equals(Case.FileName, ESearchCase::CaseSensitive));
+		TestEqual(*FString::Printf(TEXT("Resolve the language for [%s]"), Case.Header),
+			Registry.ResolveType(Case.Header)->GetTypeId(), FName(TEXT("javascript")));
+	}
+
+	const FCodeFenceParts Empty = ParseCodeFenceInfo(TEXT(" \t "));
+	TestTrue(TEXT("A whitespace-only header names neither a language nor a file"), Empty.LanguageId.IsEmpty() && Empty.FileName.IsEmpty());
+	const FCodeFenceParts MultipleDots = ParseCodeFenceInfo(TEXT("..JS:Entry.js"));
+	TestTrue(TEXT("Strip just one extension dot"), MultipleDots.LanguageId.Equals(TEXT(".js"), ESearchCase::CaseSensitive)
+		&& MultipleDots.FileName.Equals(TEXT("Entry.js"), ESearchCase::CaseSensitive));
 	return true;
 }
 

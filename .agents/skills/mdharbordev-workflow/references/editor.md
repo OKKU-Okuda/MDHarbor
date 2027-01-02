@@ -2,6 +2,8 @@
 
 ## 操作前に対象を確認する
 
+保護チェックではローカルの PowerShell と Unreal MCP を優先し、Computer Use は極力使わない。ウィンドウを閉じた後も、対象のプロセスと待受が残っていないか再確認する。PID や MCP の応答だけでは未保存の変更の有無は分からない。保存状態が確認できない場合はエディタを閉じず、可能な範囲で隔離コピーでの試験に切り替える。
+
 1. 起動中のサンプルを再利用する。外部のエディタ連携は使わず、UE 5.9 同梱の Unreal MCP を優先する。起動前の確認とビルド手順は [検証の詳細](verification.md#ue-起動と結果の読み方) に従う。
 2. `http://127.0.0.1:18590/mcp` の待受 PID とプロセスのコマンドラインにある `.uproject` の絶対パスを、今の作業ツリーの `MDHarborSample.uproject` と照合する。不一致や所有者不明なら操作しない。
 3. [Unreal MCP の接続手順](../../../../Plugins/MDHarbor/Docs/ja/UnrealMcp.md) に従い、接続後は `list_toolsets` と `DescribeLibrary` で `MDHarborSample`・`project` を確認する。再起動時は再照合する。待受、対象プロジェクト、ツール、ライブラリのどの段階で失敗したか報告する。

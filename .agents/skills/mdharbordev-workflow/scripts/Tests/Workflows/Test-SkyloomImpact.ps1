@@ -235,7 +235,7 @@ try {
         @($distribution.impact.checks -clike "$archiveChecks -Directory *<verified package directory>*").Count -eq 1) `
         'A sample archive change omitted path, source tree or packaged archive verification.'
 
-    $readmeImage = 'Docs/Images/Sheet-en.png'
+    $readmeImage = 'Docs/Images/EdgeIcons.png'
     $payloadPath = "$scripts/Distribution/SamplePayload.txt"
     $withoutPayload = & $runner -Changed -PlanOnly -ChangedPaths $readmeImage 6>$null
     Assert-ImpactCheck (($withoutPayload.impact.archives -join ',') -ceq 'SampleSource' -and
@@ -277,6 +277,12 @@ try {
         @($readmePlan.impact.checks -clike "$readmeLinks*").Count -eq 1 -and
         @($readmePlan.impact.checks -clike "$versionCheck*").Count -eq 1) `
         'README and download documentation lost their separate link or version checks.'
+    foreach ($page in 'Docs/Troubleshooting-ja.md', 'Docs/Troubleshooting/Tables.md') {
+        $topic = & $runner -Changed -PlanOnly -ChangedPaths $page 6>$null
+        Assert-ImpactCheck (!$topic.processes -and @($topic.impact.checks -clike "$readmeLinks*").Count -eq 1 -and
+            @($topic.impact.checks -clike "$scripts/Tests/Workflows/Test-DevelopmentRules.ps1*").Count -eq 1) `
+            "Missing troubleshooting page or incoming skill link checks for $page."
+    }
     $linksOnly = & $runner -Changed -PlanOnly -ChangedPaths 'Docs/Distribution-ja.md',$readmeImage 6>$null
     Assert-ImpactCheck (!$linksOnly.processes -and @($linksOnly.impact.checks -clike "$readmeLinks*").Count -eq 1 -and
         !@($linksOnly.impact.checks -clike "$versionCheck*").Count) 'Download documentation omitted link verification.'

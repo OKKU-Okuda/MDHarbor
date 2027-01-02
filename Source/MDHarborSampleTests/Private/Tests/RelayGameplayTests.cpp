@@ -563,30 +563,33 @@ bool FRelayResultTest::RunTest(const FString& Parameters)
 	}
 
 	ARelayRunner& Runner = *Course.Runner;
+	const auto FinishRun = [&Course, &Runner]()
+	{
+		Runner.Pulse();
+		Course.PlaceAt(*Course.Second);
+		Course.Advance(35);
+		Runner.Pulse();
+		Course.PlaceAt(*Course.Gate);
+		Course.Advance(2);
+		return Runner.GetRunView();
+	};
+
 	Course.Advance(2);
-	Runner.Pulse();
-	Course.PlaceAt(*Course.Second);
-	Course.Advance(35);
-	Runner.Pulse();
-	Course.PlaceAt(*Course.Gate);
-	Course.Advance(2);
-	const FRelayRunView First = Runner.GetRunView();
+	const FRelayRunView First = FinishRun();
+
 	TestTrue(TEXT("First finish establishes a best"), First.bFinished && First.bNewBest && First.BestTime == First.Elapsed);
 	TestEqual(TEXT("Two successful interruptions"), First.Counters, 2);
 	TestEqual(TEXT("All three marks earn S"), First.Grade, FName(TEXT("S")));
+
 	Preset->ParTime = 1.f;
 	Runner.ResetRun();
 	const FRelayRunView Retry = Runner.GetRunView();
 	TestTrue(TEXT("A retry keeps only the best time"), Retry.BestTime == First.Elapsed && !Retry.bNewBest && Retry.Grade.IsNone());
+
 	Runner.SetActorLocation(Course.Start - FVector(0., 0., 900.));
 	Course.Advance(55);
-	Runner.Pulse();
-	Course.PlaceAt(*Course.Second);
-	Course.Advance(35);
-	Runner.Pulse();
-	Course.PlaceAt(*Course.Gate);
-	Course.Advance(2);
-	const FRelayRunView Second = Runner.GetRunView();
+	const FRelayRunView Second = FinishRun();
+
 	TestTrue(TEXT("A slower run still finishes"), Second.bFinished && !Second.bNewBest);
 	TestEqual(TEXT("The original record persists"), Second.BestTime, First.Elapsed);
 	TestEqual(TEXT("Damage, missed par and insufficient counters earn C"), Second.Grade, FName(TEXT("C")));

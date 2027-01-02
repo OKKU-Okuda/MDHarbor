@@ -92,7 +92,6 @@ void SMDHarborWindow::ReloadMovedSpec(const FString& SpecId)
 		return;
 	}
 	CurrentSpec = MoveTemp(Reloaded);
-	RefreshSpecLinkOptions();
 	LoadSheet(CurrentSheetId);
 	QueueRevisionStateRefresh();
 }

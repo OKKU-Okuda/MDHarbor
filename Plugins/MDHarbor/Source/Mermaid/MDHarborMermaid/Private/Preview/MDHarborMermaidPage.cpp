@@ -175,7 +175,7 @@ FString FMDHarborMermaidPage::Command(uint32 Revision, bool bDark, const FString
 }
 
 /** Ignore unrelated or stale browser messages. An empty error means a successful render. */
-bool FMDHarborMermaidPage::ReadResult(const FString& Message, uint32 Revision, FText& OutError, int32* OutErrorLine)
+bool FMDHarborMermaidPage::ReadResult(const FString& Message, uint32 Revision, FText& OutError, int32& OutErrorLine)
 {
 	const FString Prefix = FString::Printf(TEXT("mdh:%u:"), Revision);
 	if (!Message.StartsWith(Prefix, ESearchCase::CaseSensitive))
@@ -216,10 +216,8 @@ bool FMDHarborMermaidPage::ReadResult(const FString& Message, uint32 Revision, F
 	{
 		return false;
 	}
-	if (OutErrorLine)
-	{
-		*OutErrorLine = ErrorLine;
-	}
+
+	OutErrorLine = ErrorLine;
 	return true;
 }
 

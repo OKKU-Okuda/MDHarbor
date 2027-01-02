@@ -89,7 +89,7 @@ void SMDHarborMarkdownEditor::FinishBlockPlacement(int32 First, int32 Count)
 bool SMDHarborMarkdownEditor::CanPlaceBlocks(EBlockPlacement Mode, int32 Target) const
 {
 	int32 First, Last;
-	if (bReadOnly || bEmbeddedPreview || bMinimumMode || !Blocks.IsValidIndex(Target) || !GetSelectedBlockRange(First, Last))
+	if (bReadOnly || bMinimumMode || !Blocks.IsValidIndex(Target) || !GetSelectedBlockRange(First, Last))
 	{
 		return false;
 	}

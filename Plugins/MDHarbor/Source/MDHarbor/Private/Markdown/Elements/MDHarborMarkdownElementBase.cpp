@@ -50,13 +50,6 @@ void IMDHarborMarkdownElement::GetCommonContextActions(const FMDHarborMarkdownBl
 	OutActions.Add({ EMDHarborMarkdownElementAction::Delete, LOCTEXT("DeleteBlock", "Delete"), LOCTEXT("DeleteBlockTooltip", "Delete the selected blocks.") });
 }
 
-/** Collect element-specific and common commands in menu order. */
-void IMDHarborMarkdownElement::GetContextActions(const FMDHarborMarkdownBlock& Block, TArray<FMDHarborMarkdownElementActionDefinition>& OutActions) const
-{
-	GetElementContextActions(Block, OutActions);
-	GetCommonContextActions(Block, OutActions);
-}
-
 /** Return whether the inline formatting toolbar applies to this block. */
 bool IMDHarborMarkdownElement::SupportsInlineStyle(const FMDHarborMarkdownBlock& Block) const
 {

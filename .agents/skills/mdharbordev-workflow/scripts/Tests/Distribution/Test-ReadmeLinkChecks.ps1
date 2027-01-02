@@ -54,13 +54,15 @@ $files = @{
     'Plugins/MDHarbor/MDHarbor.uplugin' = '{"VersionName":"1.2.3"}'
     'Docs/Distribution.md' = '[Readme](../README.md)'
     'Docs/Distribution-ja.md' = '[Guide](<Guide with space.md>)'
+    'Docs/Troubleshooting-ja.md' = '[Build](Troubleshooting/Build.md#target)'
+    'Docs/Troubleshooting/Build.md' = "## Target`n[Back](../Troubleshooting-ja.md)"
     'Docs/Guide with space.md' = $guide
     'Docs/Unlisted.md' = '# Checkout only'
     'Docs/Showcase/README.md' = "<video src='Clip.mp4' poster='Clip.gif'></video>`n[Clip]($repository/raw/refs/heads/main/Docs/Showcase/Clip.mp4)"
     'Docs/Showcase/Clip.mp4' = 'video'
     'Docs/Showcase/Clip.gif' = 'image'
     $payloadPath = @('Docs/Distribution.md', 'Docs/Distribution-ja.md', 'Docs/Guide with space.md', 'Docs/Showcase/README.md',
-        'Docs/Showcase/Clip.mp4', 'Docs/Showcase/Clip.gif') -join "`n"
+        'Docs/Showcase/Clip.mp4', 'Docs/Showcase/Clip.gif', 'Docs/Troubleshooting-ja.md', 'Docs/Troubleshooting/Build.md') -join "`n"
 }
 
 function Write-ReadmeFixture([string] $Path, [string] $Contents) {
@@ -105,9 +107,16 @@ function Assert-ReadmeFixtureFailure([string] $Expected, [string] $Archive) {
 try {
     foreach ($file in $files.Keys) { Write-ReadmeFixture $file $files[$file] }
     $good = & $checker -RepositoryRoot $root
-    if (!$good.passed -or $good.sampleArchive -or $good.documents -ne 7 -or $good.checkedLinks -lt 24) {
+    if (!$good.passed -or $good.sampleArchive -or $good.documents -ne 9 -or $good.checkedLinks -lt 26) {
         throw 'The valid checkout fixture did not verify its documents and links.'
     }
+
+    $topic = 'Docs/Troubleshooting/Build.md'
+    Write-ReadmeFixture $topic '## Renamed'
+    Assert-ReadmeFixtureFailure 'Missing Markdown anchor'
+    Write-ReadmeFixture $topic "## Target`n[Missing](Missing.md)"
+    Assert-ReadmeFixtureFailure 'Missing checkout link target'
+    Write-ReadmeFixture $topic $files[$topic]
 
     $unlisted = @{ content = "$readme`n[Unlisted](Docs/Unlisted.md)"; error = 'absent from the reviewed sample payload' }
     $cases = @(
@@ -138,7 +147,7 @@ try {
 
     $badArchive = New-ReadmeFixtureArchive 'incorrect-case.zip' 'Docs/Showcase/clip.mp4'
     Assert-ReadmeFixtureFailure 'Missing sample ZIP link target or incorrect case' $badArchive
-    [pscustomobject]@{ passed = $true; cases = $cases.Count + 5 }
+    [pscustomobject]@{ passed = $true; cases = $cases.Count + 7 }
 } finally {
     if ([IO.Directory]::Exists($root)) {
         $resolved = (Get-Item -LiteralPath $root).FullName

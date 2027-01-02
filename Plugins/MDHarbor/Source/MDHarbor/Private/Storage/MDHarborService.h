@@ -273,12 +273,6 @@ public:
 	/** Summarize connections between the specification, source annotations and Unreal references. */
 	bool CollectImplementationCoverage(const FString& SpecId, FMDHarborImplementationCoverage& OutCoverage, const TMap<FString, FString>* SheetOverrides = nullptr) const;
 
-	/** Update revision badges separately from loading the library. */
-	bool RefreshRevisionStateForSummaries(TArray<FMDHarborSpecSummary>& InOutSummaries, bool bUpdateStatus = true) const;
-
-	/** Aggregate source control state for a document and its managed files. */
-	bool GetSpecRevisionState(const FString& SpecId, FMDHarborRevisionState& OutState, bool bUpdateStatus = true) const;
-
 	/** Read the active page's badges from the provider cache without reopening its manifest or updating the server. */
 	void GetCachedRevisionStates(const FMDHarborSpec& Spec, FMDHarborRevisionState& OutDocument,
 		TMap<FString, FMDHarborRevisionState>& OutSheets, const TSet<FString>& UnverifiedFiles) const;

@@ -300,6 +300,8 @@ foreach ($path in ($standardFiles + $reviewedFiles)) {
     }
 }
 
+# Check every published troubleshooting page, including links between topics inside the ZIP.
+$documents += @($sampleFiles | Where-Object { $_ -cmatch '^Docs/Troubleshooting(?:-ja|/[^/]+)\.md$' } | Sort-Object)
 foreach ($document in $documents) {
     if (!$document.StartsWith($plugin, [StringComparison]::Ordinal) -and !$sampleFiles.Contains($document)) {
         throw "Document is absent from the reviewed sample payload: $document"

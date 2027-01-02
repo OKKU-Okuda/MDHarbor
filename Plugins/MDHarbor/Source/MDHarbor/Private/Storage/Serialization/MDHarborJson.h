@@ -5,8 +5,16 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 
+struct FMDHarborSpecSummary;
+
 namespace MDHarborJson
 {
+	/** Read shared manifest and index metadata without changing cache-only fields. */
+	void ReadSummaryFields(const TSharedPtr<FJsonObject>& Object, FMDHarborSpecSummary& OutSummary);
+
+	/** Update shared metadata in place, preserving any other fields on the object. */
+	void WriteSummaryFields(FJsonObject& Object, const FMDHarborSpecSummary& Summary);
+
 	/** Read a JSON number only when it fits the requested signed integer field. */
 	int32 GetIntField(const TSharedPtr<FJsonObject>& Object, const FString& FieldName, int32 DefaultValue = 0);
 

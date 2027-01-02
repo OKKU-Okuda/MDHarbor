@@ -3,6 +3,7 @@
 
 #include "Extensions/MDHarborExtensions.h"
 #include "Support/MDHarborSessionStorage.h"
+#include "Support/MDHarborTestControls.h"
 #include "UI/Preferences/SMDHarborAppearance.h"
 #include "UI/Preferences/SMDHarborPreferences.h"
 #include "UI/Window/SMDHarborWindow.h"
@@ -17,28 +18,10 @@
 
 namespace MDHarborSettingsTestsPrivate
 {
-	/** Stable tags let the same test exercise every language. */
-	static TSharedPtr<SButton> Button(const TSharedRef<SWidget>& Root, FName Name)
-	{
-		if (Root->GetTag() == Name && Root->GetType() == TEXT("SMDHarborButton"))
-		{
-			return StaticCastSharedRef<SButton>(Root);
-		}
-		FChildren* Children = Root->GetChildren();
-		for (int32 Index = 0; Children && Index < Children->Num(); ++Index)
-		{
-			if (TSharedPtr<SButton> Result = Button(Children->GetChildAt(Index), Name))
-			{
-				return Result;
-			}
-		}
-		return {};
-	}
-
 	/** Check availability before simulating the button's actual click callback. */
 	static bool Click(const TSharedRef<SWidget>& Root, FName Name)
 	{
-		const TSharedPtr<SButton> Found = Button(Root, Name);
+		const TSharedPtr<SButton> Found = MDHarborTestControls::FindButton(Root, Name);
 		// These tests dispatch consecutive events without a desktop frame to refresh bound attributes.
 		if (Found)
 		{
@@ -131,7 +114,7 @@ bool FMDHarborSettingsTest::RunTest(const FString&)
 		return false;
 	}
 	TestTrue(TEXT("Mermaid is listed without a browser or installed package"),
-		Button(Window, TEXT("MDHarbor.Toggle.MDHarbor.Mermaid")).IsValid());
+		MDHarborTestControls::FindButton(Window, TEXT("MDHarbor.Toggle.MDHarbor.Mermaid")).IsValid());
 	TestFalse(TEXT("Reload cannot reach the covered editor"), Window->OnKeyDown(FGeometry(),
 		FKeyEvent(EKeys::F5, FModifierKeysState(), 0, false, 0, 0)).IsEventHandled());
 	TestTrue(TEXT("Back restores the workspace"), Click(Window, TEXT("MDHarbor.ClosePreferences")) && !Window->Preferences);
@@ -239,7 +222,7 @@ bool FMDHarborPreferenceActionTest::RunTest(const FString&)
 			API::Unregister(Handle);
 		}
 	};
-	TestTrue(TEXT("Initially disabled"), !API::IsEnabled(Id) && Button(Page, Toggle) && !Click(Page, Configure));
+	TestTrue(TEXT("Initially disabled"), !API::IsEnabled(Id) && MDHarborTestControls::FindButton(Page, Toggle) && !Click(Page, Configure));
 	FString Markdown(TEXT("A"));
 	FText Error;
 	const FMDHarborTransferContext Context{EMDHarborTransferStage::ImportSheet, TEXT("Title"), TEXT("Sheet")};
@@ -255,7 +238,7 @@ bool FMDHarborPreferenceActionTest::RunTest(const FString&)
 		&& Rows[0].Command == TEXT("/test-card") && Rows[0].Owner == Id && Factories == 0);
 	TestTrue(TEXT("Discovery obeys the cell restriction"), API::ListCommands(TEXT("cell"), TEXT("/test-alias"), Rows) && Rows.IsEmpty());
 	TestFalse(TEXT("Unknown surfaces do not fall back to document commands"), API::ListCommands(TEXT("other"), {}, Rows));
-	const TSharedPtr<SButton> Stale = Button(Page, Configure);
+	const TSharedPtr<SButton> Stale = MDHarborTestControls::FindButton(Page, Configure);
 	if (!TestTrue(TEXT("A card action executes exactly once"), Stale && Click(Page, Configure) && Clicks == 1))
 	{
 		return false;
@@ -269,7 +252,7 @@ bool FMDHarborPreferenceActionTest::RunTest(const FString&)
 	Stale->SimulateClick();
 	TestEqual(TEXT("Stale buttons retain no callback"), Clicks, 1);
 	TestTrue(TEXT("New card still works"), Click(Page, Configure) && Clicks == 2);
-	TestTrue(TEXT("Unregister removes the whole card"), API::Unregister(Handle) && !Button(Page, Toggle));
+	TestTrue(TEXT("Unregister removes the whole card"), API::Unregister(Handle) && !MDHarborTestControls::FindButton(Page, Toggle));
 	Handle.Reset();
 	Stale->SimulateClick();
 	TestEqual(TEXT("Removed provider stays inert"), Clicks, 2);

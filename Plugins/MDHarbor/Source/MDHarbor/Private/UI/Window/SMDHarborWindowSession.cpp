@@ -68,7 +68,6 @@ void SMDHarborWindow::ApplyLoadedSheet(FMDHarborLoadedSheet&& Page, int32 Initia
 		CurrentRevisionState = FMDHarborRevisionState();
 		SheetRevisionStates.Reset();
 		CurrentSpecSearchResultIndex = INDEX_NONE;
-		RefreshSpecLinkOptions();
 		RevealCurrentSpec();
 	}
 	RefreshEditState();
